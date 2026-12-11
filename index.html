@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кәсіби бағдарлау және оқушының тұлғалық картасы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2e8b57;
+    --primary-light: #4ade80;
+    --accent: #34d399;
+    --purple: #6d28d9;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Lora', Georgia, serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.55; }
+
+  /* LOGIN OVERLAY */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 45%, #ecfdf5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1px solid #fed7aa;
+    border-radius: 1rem;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14);
+    animation: fadeIn 0.3s ease;
+  }
+  .login-badge {
+    display: inline-block;
+    background: #ffca86;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+    border: 1px solid #f5b96b;
+  }
+  .login-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    margin-bottom: 0.4rem;
+  }
+  .login-sub {
+    font-size: 0.86rem;
+    color: #475569;
+    margin-bottom: 1.35rem;
+  }
+  .login-error {
+    display: none;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    margin-bottom: 0.95rem;
+  }
+  .pass-wrap { position: relative; }
+  .pass-toggle {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.2rem;
+  }
+  .login-submit {
+    width: 100%;
+    justify-content: center;
+    padding: 0.7rem 1rem;
+    font-size: 0.95rem;
+    background: #2e8b57;
+    color: #ffffff;
+    margin-top: 0.35rem;
+  }
+  .login-submit:hover { background: #246f45; }
+
+  #app-shell { display: none; }
+
+  header {
+    background: #ffca86;
+    color: #1e293b;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+    border-bottom: 1px solid #f5b96b;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; max-width: 1320px; margin: 0 auto; }
+  .header-title h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; color: #0f172a; }
+  .header-title p { font-size: 0.95rem; color: #334155; font-weight: 600; margin-top: 0.25rem; }
+  .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .user-pill {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(15,23,42,0.18);
+    color: #0f172a;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .btn {
+    padding: 0.55rem 1rem; border: none; border-radius: 0.5rem; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-light { background: rgba(255,255,255,0.65); color: #0f172a; border: 1px solid rgba(15,23,42,0.15); }
+  .btn-light:hover { background: rgba(255,255,255,0.9); }
+  .btn-primary { background: #34d399; color: #064e3b; }
+  .btn-primary:hover { background: #22c55e; }
+  .btn-accent { background: #34d399; color: #064e3b; }
+  .btn-accent:hover { background: #10b981; }
+  .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-danger:hover { background: #fecaca; }
+
+  nav {
+    background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+  }
+  .nav-inner { max-width: 1320px; margin: 0 auto; display: flex; gap: 0.5rem; padding: 0 2rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab-btn {
+    padding: 1rem 1.25rem; background: none; border: none; border-bottom: 3px solid transparent;
+    font-size: 0.92rem; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  main { max-width: 1320px; margin: 2rem auto; padding: 0 2rem; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card); border-radius: 0.75rem; border: 1px solid var(--border);
+    padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem; }
+  .card-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+
+  .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 0.6rem; padding: 1rem; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .stat-val { font-size: 1.45rem; font-weight: 700; color: var(--primary); margin-top: 0.25rem; }
+
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-teal { background: #ccfbf1; color: #115e59; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 0.65rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f1f5f9; font-weight: 700; color: var(--text); }
+  tr:hover td { background: #f8fafc; }
+
+  /* Forms */
+  .form-group { margin-bottom: 0.9rem; }
+  label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.3rem; color: #334155; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem;
+    font-size: 0.88rem; background: white;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  input:disabled, select:disabled, textarea:disabled { background: #f8fafc; color: #1e293b; opacity: 1; cursor: default; }
+
+  .slider-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.55rem; }
+  .slider-row label { flex: 1; margin: 0; font-weight: 500; font-size: 0.84rem; }
+  .slider-row input[type="range"] { flex: 1.1; accent-color: var(--primary); }
+  .slider-val { width: 2.2rem; text-align: right; font-weight: 700; color: var(--primary); font-size: 0.88rem; }
+
+  /* Training accordion */
+  .module-item { border: 1px solid var(--border); border-radius: 0.6rem; margin-bottom: 0.75rem; overflow: hidden; }
+  .module-head {
+    padding: 1rem 1.25rem; background: #f8fafc; cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; font-weight: 600;
+  }
+  .module-head:hover { background: #f1f5f9; }
+  .module-body { padding: 1.25rem; display: none; border-top: 1px solid var(--border); background: white; }
+  .module-item.open .module-body { display: block; }
+
+  /* Student list & Radar */
+  .student-layout { display: grid; grid-template-columns: 315px 1fr; gap: 1.5rem; }
+  .student-layout.single-student-mode { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .student-layout { grid-template-columns: 1fr; } }
+  .student-item {
+    padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; margin-bottom: 0.45rem;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .student-item:hover, .student-item.selected { border-color: var(--primary-light); background: #f0fdf4; }
+  .radar-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8fafc; border-radius: 0.75rem; padding: 1rem; border: 1px solid var(--border); }
+
+  /* Sub-boxes inside Personality Card */
+  .sub-panel {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 0.65rem; padding: 1rem; margin-bottom: 1.25rem;
+  }
+  .sub-panel-title {
+    font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+  }
+
+  /* Gallup Chips */
+  .gallup-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+  .gallup-chip {
+    padding: 0.25rem 0.6rem; border-radius: 0.4rem; font-size: 0.77rem; font-weight: 600;
+    border: 1px solid var(--border); background: white; cursor: pointer; user-select: none; transition: all 0.15s;
+  }
+  .gallup-chip.active-exec { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+  .gallup-chip.active-inf { background: #fef3c7; border-color: #d97706; color: #92400e; }
+  .gallup-chip.active-rel { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+  .gallup-chip.active-str { background: #d1fae5; border-color: #059669; color: #065f46; }
+
+  /* Progress Bar */
+  .progress-track { background: #e2e8f0; height: 10px; border-radius: 999px; overflow: hidden; margin: 0.4rem 0 0.8rem 0; }
+  .progress-fill { background: var(--accent); height: 100%; transition: width 0.3s ease; }
+
+  /* Class filter pills */
+  .class-pills { display: flex; gap: 0.35rem; margin-bottom: 0.65rem; flex-wrap: wrap; }
+  .class-pill {
+    padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    border: 1px solid var(--border); background: white; cursor: pointer;
+  }
+  .class-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .student-notice {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.5rem;
+    font-size: 0.84rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* Feedback box styles */
+  .feedback-panel {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.65rem;
+    padding: 1rem;
+    margin-top: 1rem;
+  }
+  .feedback-item {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .feedback-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+
+  /* Print styles */
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+  @media print {
+    html, body {
+      background: #fff !important;
+      font-size: 10.5px !important;
+      line-height: 1.32 !important;
+      color: #0f172a !important;
+    }
+    #login-screen, header, nav, .no-print, .student-notice, #student-feedback-section { display: none !important; }
+    #app-shell { display: block !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .card {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+      padding: 0.65rem 0.75rem !important;
+      margin-bottom: 0 !important;
+    }
+    .card-header {
+      margin-bottom: 0.5rem !important;
+      padding-bottom: 0.4rem !important;
+    }
+    .card-title { font-size: 12.5px !important; }
+    .grid-2 { grid-template-columns: 1fr 1fr !important; gap: 0.55rem !important; }
+    .grid-3 { grid-template-columns: 1.2fr 0.7fr 1.3fr !important; gap: 0.5rem !important; }
+    .form-group { margin-bottom: 0.4rem !important; }
+    label { font-size: 9px !important; margin-bottom: 0.15rem !important; }
+    input[type="text"], input[type="number"], select, textarea {
+      font-size: 9.5px !important;
+      padding: 0.25rem 0.4rem !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 3px !important;
+      line-height: 1.28 !important;
+      color: #0f172a !important;
+      background: #fff !important;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    textarea {
+      height: auto !important;
+      min-height: 44px !important;
+      resize: none !important;
+      overflow: visible !important;
+    }
+    .sub-panel, .feedback-panel {
+      break-inside: avoid;
+      background: #fff !important;
+      padding: 0.5rem 0.6rem !important;
+      margin-bottom: 0.55rem !important;
+      border-radius: 4px !important;
+    }
+    .sub-panel-title {
+      font-size: 10.5px !important;
+      margin-bottom: 0.35rem !important;
+    }
+    .badge {
+      font-size: 8.5px !important;
+      padding: 0.12rem 0.45rem !important;
+    }
+    #mbti-desc, #gallup-selected-summary {
+      font-size: 9px !important;
+      padding: 0.3rem 0.45rem !important;
+      margin-top: 0.3rem !important;
+    }
+    .gallup-chip:not([class*="active-"]) { display: none !important; }
+    .gallup-chip {
+      font-size: 8.5px !important;
+      padding: 0.12rem 0.4rem !important;
+    }
+    h4 { font-size: 10.5px !important; margin-bottom: 0.35rem !important; }
+    .slider-row { margin-bottom: 0.22rem !important; gap: 0.4rem !important; }
+    .slider-row label { font-size: 9px !important; }
+    .slider-val { font-size: 9.5px !important; width: 1.6rem !important; }
+    #readiness-indicator {
+      margin-top: 0.35rem !important;
+      padding: 0.35rem 0.5rem !important;
+      font-size: 9.5px !important;
+    }
+    .radar-wrap {
+      padding: 0.35rem !important;
+      background: #fff !important;
+    }
+    .radar-wrap > div { font-size: 9.5px !important; margin-bottom: 0.15rem !important; }
+    #radar-svg { width: 215px !important; height: 190px !important; }
+    .progress-track { height: 6px !important; margin: 0.2rem 0 0.4rem 0 !important; }
+    table { font-size: 8.8px !important; }
+    th, td { padding: 0.22rem 0.35rem !important; }
+    .section { display: block !important; }
+    #tab-program, #tab-trainings, #tab-analytics, #tab-accounts, #tab-feedbacks { display: none !important; }
+    #tab-card { display: block !important; }
+    .student-layout { grid-template-columns: 1fr !important; }
+    .student-sidebar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN GATE SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <span class="login-badge">🎓 Кәсіби бағдарлау платформасы</span>
+    <h2 class="login-title">Жеке кабинетке кіру</h2>
+    <p class="login-sub">Жүйеге кіру үшін логин мен парольді енгізіңіз</p>
+    <div id="login-error" class="login-error">Логин немесе пароль қате енгізілді!</div>
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="login-username">Логин</label>
+        <input type="text" id="login-username" placeholder="Логинді енгізіңіз" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Пароль</label>
+        <div class="pass-wrap">
+          <input type="password" id="login-password" placeholder="Парольді енгізіңіз" autocomplete="current-password" required>
+          <button type="button" class="pass-toggle" onclick="togglePasswordVisibility()" title="Көрсету / Жасыру">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn login-submit">🔐 Кіру</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION SHELL -->
+<div id="app-shell">
+  <header>
+    <div class="header-top">
+      <div class="header-title">
+        <h1>Жоғары сынып оқушыларының кәсіби бағдарлануын психологиялық-педагогикалық диагностикалау және қолдау</h1>
+        <p id="header-subtitle">Оқушылардың тұлғалық картасы</p>
+      </div>
+      <div class="header-actions no-print">
+        <span class="user-pill" id="current-user-pill">👤 Пайдаланушы</span>
+        <button class="btn btn-light admin-only" onclick="exportJSON()">📥 JSON Сақтау</button>
+        <label class="btn btn-light admin-only" style="margin:0; cursor:pointer;">
+          📤 JSON Жүктеу <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;">
+        </label>
+        <button class="btn btn-accent" onclick="window.print()">🖨️ Картаны басып шығару / PDF</button>
+        <button class="btn btn-danger" onclick="logoutUser()">🚪 Шығу</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="no-print">
+    <div class="nav-inner" id="main-nav-inner">
+      <button class="tab-btn active" id="nav-btn-card" data-tab="card" onclick="switchTab('card', this)">1. Оқушының тұлғалық картасы</button>
+      <button class="tab-btn admin-only" id="nav-btn-analytics" data-tab="analytics" onclick="switchTab('analytics', this)">2. Сыныптар бойынша жиынтық мониторинг</button>
+      <button class="tab-btn" id="nav-btn-trainings" data-tab="trainings" onclick="switchTab('trainings', this)">3. Профориентациялық тренингтер (8 модуль)</button>
+      <button class="tab-btn" id="nav-btn-program" data-tab="program" onclick="switchTab('program', this)">4. Бағдарлама паспорты және қосымша форматтар</button>
+      <button class="tab-btn admin-only" id="nav-btn-feedbacks" data-tab="feedbacks" onclick="switchTab('feedbacks', this)">5. Оқушылардың кері байланысы (<span id="nav-fb-count">0</span>)</button>
+      <button class="tab-btn admin-only" id="nav-btn-accounts" data-tab="accounts" onclick="switchTab('accounts', this)">6. Логин және парольдер тізімі</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: STUDENT PERSONALITY CARD -->
+    <section id="tab-card" class="section active">
+      <div class="student-layout" id="student-layout-wrap">
+        <!-- Sidebar (Admin only) -->
+        <div class="student-sidebar no-print admin-only" id="student-sidebar-wrap">
+          <div class="card" style="padding:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+              <strong style="color:var(--primary);">Оқушылар (<span id="total-count">60</span>)</strong>
+              <button class="btn btn-primary" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="addNewStudent()">+ Оқушы</button>
+            </div>
+            <div class="class-pills">
+              <button class="class-pill active" onclick="setClassFilter('ALL', this)">Барлығы (60)</button>
+              <button class="class-pill" onclick="setClassFilter('9 «А»', this)">9 «А» (20)</button>
+              <button class="class-pill" onclick="setClassFilter('9 «Б»', this)">9 «Б» (20)</button>
+              <button class="class-pill" onclick="setClassFilter('9 «С»', this)">9 «С» (20)</button>
+            </div>
+            <input type="text" id="search-student" placeholder="Аты-жөні, логин, MBTI..." oninput="renderStudentList()" style="margin-bottom:0.65rem;">
+            <div id="student-list-container" style="max-height: 760px; overflow-y: auto; padding-right: 2px;"></div>
+          </div>
+        </div>
+
+        <!-- Main Card Editor & Preview -->
+        <div>
+          <div class="student-notice no-print" id="student-cabinet-notice">
+            👋 Жеке кабинетіңізге қош келдіңіз! Төменде өзіңіздің диагностикалық тұлғалық картаңыз бен тренинг нәтижелеріңіз көрсетілген. Сіз бейіндік пәндеріңіз бен болашақ мамандық таңдауыңызды жаңартып, соңғы бөлімде психологқа кері байланыс жібере аласыз.
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">ОҚУШЫНЫҢ ТҰЛҒАЛЫҚ ДАМУ ЖӘНЕ КӘСІБИ БАҒДАР КАРТАСЫ</span>
+                <div style="font-size:0.8rem; color:var(--muted);">Психологиялық-педагогикалық сүйемелдеудің жеке құжаты <span id="card-login-tag" class="badge badge-blue" style="margin-left:0.4rem;"></span></div>
+              </div>
+              <div class="no-print" style="display:flex; gap:0.5rem;">
+                <button class="btn btn-accent" onclick="saveCurrentStudent()">💾 Өзгерістерді сақтау</button>
+                <button class="btn btn-danger admin-only" onclick="deleteCurrentStudent()">🗑️ Жою</button>
+              </div>
+            </div>
+
+            <!-- Section A: General Info -->
+            <div class="grid-4" style="margin-bottom:0.75rem;">
+              <div class="form-group">
+                <label>Оқушының аты-жөні (Т.А.Ә.)</label>
+                <input type="text" id="st-name" class="admin-lock" oninput="updateLivePreview()">
+              </div>
+              <div class="form-group">
+                <label>Жынысы</label>
+                <select id="st-gender" class="admin-lock" onchange="updateLivePreview()">
+                  <option value="Ұл">Ұл</option>
+                  <option value="Қыз">Қыз</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Сыныбы</label>
+                <select id="st-grade" class="admin-lock" onchange="updateLivePreview()">
+                  <option value="9 «А»">9 «А» сынып</option>
+                  <option value="9 «Б»">9 «Б» сынып</option>
+                  <option value="9 «С»">9 «С» сынып</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Холландтың RIASEC кәсіби қызығушылық бағыты</label>
+                <select id="st-type" class="admin-lock" onchange="updateLivePreview()">
+                  <option value="R — Реалистік бағыт (Realistic)">R — Реалистік бағыт (Realistic)</option>
+                  <option value="I — Зерттеушілік бағыт (Investigative)">I — Зерттеушілік бағыт (Investigative)</option>
+                  <option value="A — Артистік бағыт (Artistic)">A — Артистік бағыт (Artistic)</option>
+                  <option value="S — Әлеуметтік бағыт (Social)">S — Әлеуметтік бағыт (Social)</option>
+                  <option value="E — Кәсіпкерлік бағыт (Enterprising)">E — Кәсіпкерлік бағыт (Enterprising)</option>
+                  <option value="C — Конвенционалды бағыт (Conventional)">C — Конвенционалды бағыт (Conventional)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1.25rem;">
+              <div class="form-group">
+                <label>Таңдаған бейіндік пәндері (БББ тізбесі бойынша)</label>
+                <select id="st-subjects" onchange="onElectiveSubjectsChange()">
+                  <option value="">— Бейіндік пәндер комбинациясын таңдаңыз —</option>
+                </select>
+                <div id="elective-programs-hint" style="font-size:0.77rem; color:var(--primary); margin-top:0.35rem; line-height:1.35;"></div>
+              </div>
+              <div class="form-group">
+                <label>Болашақ мамандық / Білім беру бағдарламалары тобы (БББ)</label>
+                <select id="st-professions">
+                  <option value="">— Алдымен бейіндік пәндерді таңдаңыз —</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Section B: MBTI & Gallup CliftonStrengths Results -->
+            <div class="grid-2">
+              <!-- MBTI Block -->
+              <div class="sub-panel">
+                <div class="sub-panel-title">
+                  <span>🧬 MBTI Тұлға типі (Нәтиже)</span>
+                  <span class="badge badge-purple" id="mbti-badge">INTJ — Стратег</span>
+                </div>
+                <div class="grid-2" style="gap:0.6rem; margin-bottom:0.6rem;">
+                  <div>
+                    <label>1. Энергия бағыты (E / I)</label>
+                    <select id="mbti-ei" class="admin-lock" onchange="updateMbtiSummary()">
+                      <option value="E">E — Экстраверт (Сыртқы орта)</option>
+                      <option value="I">I — Интроверт (Ішкі әлем)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>2. Ақпарат қабылдау (S / N)</label>
+                    <select id="mbti-sn" class="admin-lock" onchange="updateMbtiSummary()">
+                      <option value="S">S — Сенсорик (Нақты фактілер)</option>
+                      <option value="N">N — Интуит (Идеялар, болашақ)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>3. Шешім қабылдау (T / F)</label>
+                    <select id="mbti-tf" class="admin-lock" onchange="updateMbtiSummary()">
+                      <option value="T">T — Логика (Объективті талдау)</option>
+                      <option value="F">F — Этика (Құндылықтар, эмпатия)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>4. Өмір салты (J / P)</label>
+                    <select id="mbti-jp" class="admin-lock" onchange="updateMbtiSummary()">
+                      <option value="J">J — Жоспарлау (Жүйелілік)</option>
+                      <option value="P">P — Икемділік (Бейімделгіштік)</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="mbti-desc" style="font-size:0.83rem; color:#334155; background:white; padding:0.6rem; border-radius:0.4rem; border:1px solid var(--border);"></div>
+              </div>
+
+              <!-- Gallup CliftonStrengths Block -->
+              <div class="sub-panel">
+                <div class="sub-panel-title">
+                  <span>💎 Gallup CliftonStrengths (Топ-5 талант)</span>
+                  <span class="badge badge-teal" id="gallup-domain-badge">Стратегиялық ойлау</span>
+                </div>
+                <div class="form-group" style="margin-bottom:0.5rem;">
+                  <label>Жетекші талант домені (Gallup Domain)</label>
+                  <select id="gallup-domain" class="admin-lock" onchange="updateGallupUI()">
+                    <option value="Стратегиялық ойлау (Strategic Thinking)">Стратегиялық ойлау (Strategic Thinking)</option>
+                    <option value="Орындаушылық (Executing)">Орындаушылық (Executing)</option>
+                    <option value="Қарым-қатынас құру (Relationship Building)">Қарым-қатынас құру (Relationship Building)</option>
+                    <option value="Ықпал ету (Influencing)">Ықпал ету (Influencing)</option>
+                  </select>
+                </div>
+                <label>Оқушының Топ-5 күшті жағы (таңдаңыз — макс. 5):</label>
+                <div class="gallup-grid" id="gallup-chips-container"></div>
+                <div id="gallup-selected-summary" style="font-size:0.82rem; color:#334155; margin-top:0.6rem; font-weight:600;"></div>
+              </div>
+            </div>
+
+            <!-- Section C: Competency & Diagnostic Scales + Radar Chart -->
+            <div class="grid-2" style="align-items:center; margin-bottom:1.25rem;">
+              <div>
+                <h4 style="margin-bottom:0.75rem; color:var(--primary); font-size:0.95rem;">Психологиялық-диагностикалық көрсеткіштер (1–10 балл)</h4>
+                <div class="slider-row">
+                  <label>1. Танымдық әлеует (логика, зейін)</label>
+                  <input type="range" min="1" max="10" id="sc-cog" class="admin-lock" oninput="updateSlider(this)">
+                  <span class="slider-val" id="val-sc-cog">8</span>
+                </div>
+                <div class="slider-row">
+                  <label>2. Кәсіби мотивация айқындылығы</label>
+                  <input type="range" min="1" max="10" id="sc-mot" class="admin-lock" oninput="updateSlider(this)">
+                  <span class="slider-val" id="val-sc-mot">7</span>
+                </div>
+                <div class="slider-row">
+                  <label>3. Эмоциялық тұрақтылық (стресске төзімділік)</label>
+                  <input type="range" min="1" max="10" id="sc-emo" class="admin-lock" oninput="updateSlider(this)">
+                  <span class="slider-val" id="val-sc-emo">6</span>
+                </div>
+                <div class="slider-row">
+                  <label>4. Коммуникативтік және көшбасшылық дағды</label>
+                  <input type="range" min="1" max="10" id="sc-soc" class="admin-lock" oninput="updateSlider(this)">
+                  <span class="slider-val" id="val-sc-soc">8</span>
+                </div>
+                <div class="slider-row">
+                  <label>5. Өзін-өзі ұйымдастыру (Soft Skills)</label>
+                  <input type="range" min="1" max="10" id="sc-org" class="admin-lock" oninput="updateSlider(this)">
+                  <span class="slider-val" id="val-sc-org">7</span>
+                </div>
+                <div class="slider-row">
+                  <label>6. Шешім қабылдау дербестігі</label>
+                  <input type="range" min="1" max="10" id="sc-dec" class="admin-lock" oninput="updateSlider(this)">
+                  <span class="slider-val" id="val-sc-dec">7</span>
+                </div>
+
+                <div id="readiness-indicator" style="margin-top:0.85rem; padding:0.75rem; border-radius:0.5rem; font-size:0.88rem; font-weight:600;"></div>
+              </div>
+
+              <div class="radar-wrap">
+                <div style="font-size:0.85rem; font-weight:700; color:var(--primary); margin-bottom:0.5rem;">Тұлғалық профиль радар-диаграммасы</div>
+                <svg id="radar-svg" width="300" height="270" viewBox="0 0 300 270"></svg>
+              </div>
+            </div>
+
+            <!-- Section D: 8 Training Modules Tracker inside Student Card -->
+            <div class="sub-panel">
+              <div class="sub-panel-title">
+                <span>🎯 Профориентациялық тренингтерді меңгеру трекері (8 модуль)</span>
+                <span class="badge badge-green" id="training-progress-badge">0 / 8 модуль (0%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="training-progress-bar" style="width:0%;"></div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:45px;">Қатысу</th>
+                      <th>Тренинг тақырыбы</th>
+                      <th style="width:140px;">Белсенділік балы</th>
+                      <th>Психологтың жазбасы / Нәтиже</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-training-tracker-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Section E: Psychological Conclusion & Recommendations -->
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Психологтың кешенді қорытындысы (Холланд RIASEC + MBTI + Gallup негізінде)</label>
+                <textarea id="st-conclusion" class="admin-lock" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Оқушыға, ата-анаға және сынып жетекшісіне ұсынымдар</label>
+                <textarea id="st-recommendations" class="admin-lock" rows="3"></textarea>
+              </div>
+            </div>
+
+            <!-- Section F: Student Feedback (Last Section at the bottom) -->
+            <div class="feedback-panel" id="student-feedback-section">
+              <div class="sub-panel-title" style="margin-bottom:0.5rem;">
+                <span>💬 Оқушының кері байланысы (Психологқа / Әкімшіге хабарлама)</span>
+                <span class="badge badge-green" id="card-fb-badge">0 хабарлама</span>
+              </div>
+              <p style="font-size:0.82rem; color:#334155; margin-bottom:0.65rem;">
+                Диагностика нәтижелері, бейіндік пәндер немесе мамандық таңдау бойынша сұрақтарыңыз бен пікіріңізді төмендегі бос алаңға жазып жіберіңіз:
+              </p>
+
+              <div class="no-print" id="student-fb-form-wrap" style="margin-bottom:0.85rem;">
+                <textarea id="student-fb-input" rows="3" placeholder="Өз ойыңызды, сұрағыңызды немесе кері байланысыңызды осында жазыңыз..."></textarea>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+                  <span id="fb-sent-status" style="font-size:0.82rem; font-weight:600; color:var(--primary);"></span>
+                  <button type="button" class="btn btn-primary" onclick="sendStudentFeedback()">📨 Жазып жіберу (Әкімшіге жолдау)</button>
+                </div>
+              </div>
+
+              <div id="card-feedback-history"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCHOOL / CLASS ANALYTICS TRACKER (ADMIN ONLY) -->
+    <section id="tab-analytics" class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
+        <div class="class-pills" style="margin:0;">
+          <button class="class-pill active" onclick="setAnalyticsClass('ALL', this)">Барлық 9-сыныптар (60)</button>
+          <button class="class-pill" onclick="setAnalyticsClass('9 «А»', this)">9 «А» сынып</button>
+          <button class="class-pill" onclick="setAnalyticsClass('9 «Б»', this)">9 «Б» сынып</button>
+          <button class="class-pill" onclick="setAnalyticsClass('9 «С»', this)">9 «С» сынып</button>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-accent" onclick="exportSvodExcel()">📊 Свод-анализді жүктеу (Excel / CSV)</button>
+          <button class="btn btn-outline" onclick="exportSvodDoc()">📄 Свод-анықтаманы жүктеу (Word)</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:1.5rem;">
+        <div class="stat-box">
+          <div class="stat-label">Диагностикамен қамтылды</div>
+          <div class="stat-val" id="an-total">0 оқушы</div>
+          <div style="font-size:0.8rem; color:var(--muted);">Тұлғалық карта толтырылған</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Тренингтерді орташа меңгеру</div>
+          <div class="stat-val" id="an-train-avg">0%</div>
+          <div style="font-size:0.8rem; color:var(--muted);">8 модуль бойынша қатысу үлесі</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Басым MBTI профилі</div>
+          <div class="stat-val" id="an-top-mbti">—</div>
+          <div style="font-size:0.8rem; color:var(--muted);">Ең жиі кездесетін психотип</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Басым Gallup домені</div>
+          <div class="stat-val" id="an-top-gallup" style="font-size:1.1rem;">—</div>
+          <div style="font-size:0.8rem; color:var(--muted);">Жетекші талант бағыты</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🧬 MBTI Тұлға типтерінің трекері</span>
+            <span class="badge badge-purple">16 тип үлестірімі</span>
+          </div>
+          <div id="mbti-tracker-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">💎 Gallup CliftonStrengths таланттар трекері</span>
+            <span class="badge badge-teal">4 домен және Топ-таланттар</span>
+          </div>
+          <div id="gallup-tracker-bars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 Гендерлік құрам, Холланд (RIASEC) және кәсіби дайындық деңгейлері бойынша свод-талдау</span>
+          <span class="badge badge-green" id="an-gender-badge">Ұл: 0 / Қыз: 0</span>
+        </div>
+        <div id="svod-summary-panel" class="grid-3"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Жиынтық диагностикалық ведомость (Тұлғалық картаны ашу үшін оқушыны басыңыз)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Оқушының Т.А.Ә.</th>
+                <th>Жынысы</th>
+                <th>Сыныбы</th>
+                <th>Холланд (RIASEC)</th>
+                <th>MBTI</th>
+                <th>Gallup Домен және Топ-5 талант</th>
+                <th>Тренинг прогресі</th>
+                <th>Орташа балл / Деңгей</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRAININGS METHODOLOGY -->
+    <section id="tab-trainings" class="section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Профориентациялық тренингтер топтамасы (8 модуль)</span>
+          <span class="badge badge-teal">Әдістемелік бағдарлама</span>
+        </div>
+        <p style="margin-bottom:1rem; color:var(--muted); font-size:0.9rem;">Бағдарлама 8 негізгі тренингтік модульден және қосымша сүйемелдеу форматтарынан тұрады. Әр оқушының модульді өту нәтижесі 1-қойындыдағы «Тұлғалық карта» ішінде тіркеледі.</p>
+        <div id="training-list"></div>
+
+        <div style="margin-top:1.25rem; padding:1rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:0.6rem;">
+          <strong style="color:var(--primary);">Қосымша сүйемелдеу форматтары:</strong>
+          <ul style="padding-left:1.25rem; margin-top:0.4rem; font-size:0.9rem; color:#1e3a8a;">
+            <li>Ата-аналарға арналған 2 семинар;</li>
+            <li>Мұғалімдерге арналған әдістемелік кеңес;</li>
+            <li>«Кәсіп иелерімен кездесу» күні;</li>
+            <li>Жеке психологиялық-педагогикалық кеңес (қажет болған жағдайда).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROGRAM PASSPORT -->
+    <section id="tab-program" class="section">
+      <div class="grid-3" style="margin-bottom: 1.5rem;">
+        <div class="stat-box">
+          <div class="stat-label">Мақсатты топ</div>
+          <div class="stat-val">9 «А», «Б», «С»</div>
+          <div style="font-size:0.85rem; color:var(--muted); margin-top:0.2rem;">Барлығы 60 білім алушы (20 оқушыдан)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Тренингтер жүйесі</div>
+          <div class="stat-val">8 модуль</div>
+          <div style="font-size:0.85rem; color:var(--muted); margin-top:0.2rem;">Өзін танудан жеке кәсіби жоспарға дейін</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Диагностикалық модель</div>
+          <div class="stat-val">3-векторлы</div>
+          <div style="font-size:0.85rem; color:var(--muted); margin-top:0.2rem;">Холланд (RIASEC) + MBTI + Gallup Strengths</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Бағдарламаның тұжырымдамалық паспорты</span>
+          <span class="badge badge-blue">Психологиялық-педагогикалық қолдау</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="margin-bottom:0.75rem;"><strong>Өзектілігі:</strong> 9-сынып оқушылары үшін бейіндік бағытты (10–11 сынып немесе колледж) саналы таңдау, емтихан алдындағы мазасыздықты басқару және ата-ана/құрдас қысымына төтеп беру өзекті міндет болып табылады.</p>
+            <p style="margin-bottom:0.75rem;"><strong>Мақсаты:</strong> Оқушылардың тұлғалық әлеуетін, психотипін (MBTI), туа біткен таланттарын (Gallup) және кәсіби қызығушылықтарын диагностикалау арқылы жеке кәсіби даму траекториясын құру.</p>
+          </div>
+          <div>
+            <p style="margin-bottom:0.5rem;"><strong>Күтілетін өнімдер:</strong></p>
+            <ul style="padding-left:1.25rem; color:#334155; font-size:0.925rem;">
+              <li><strong>1-өнім:</strong> 8 модульдік профориентациялық тренингтер топтамасы мен қосымша сүйемелдеу іс-шаралары;</li>
+              <li><strong>2-өнім:</strong> Әр оқушының диагностикалық бейіні, радар-профилі және тренинг нәтижелері жинақталған электрондық «Оқушының тұлғалық картасы».</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Іске асыру кезеңдері мен диагностикалық құралдар кешені</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Кезең</th>
+              <th>Мерзімі</th>
+              <th>Мазмұны мен іс-шаралар</th>
+              <th>Қолданылатын әдістемелер</th>
+              <th>Нәтиже</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>I. Диагностикалық</strong></td>
+              <td>Қыркүйек – Қазан</td>
+              <td>Бастапқы скрининг, қызығушылықтар, психотип және таланттар бейінін анықтау</td>
+              <td>Дж. Холланд (RIASEC), MBTI, Gallup CliftonStrengths</td>
+              <td>60 оқушының бастапқы тұлғалық картасы</td>
+            </tr>
+            <tr>
+              <td><strong>II. Дамытушылық (Тренингтік)</strong></td>
+              <td>Қараша – Ақпан</td>
+              <td>8 модульдік тренинг: өзін тану, эмоционалдық интеллект, стресс-менеджмент, мамандықтар әлемі</td>
+              <td>«Менің өмір сызығым», «Эмоциялар дөңгелегі», «Таразы» әдісі, SMART-мақсат</td>
+              <td>Трекерде 8 модульдің меңгерілуі</td>
+            </tr>
+            <tr>
+              <td><strong>III. Консультациялық</strong></td>
+              <td>Наурыз – Сәуір</td>
+              <td>Ата-аналарға 2 семинар, мұғалімдерге әдістемелік кеңес, «Кәсіп иелерімен кездесу» күні</td>
+              <td>«А жоспар / Б жоспар», жеке кәсіби кеңес беру</td>
+              <td>Жеке кәсіби жоспар (ЖКЖ)</td>
+            </tr>
+            <tr>
+              <td><strong>IV. Қорытынды-аналитикалық</strong></td>
+              <td>Мамыр</td>
+              <td>Динамиканы бағалау, Тұлғалық картаны қорытындылау және сынып мониторингі</td>
+              <td>Салыстырмалы мониторинг, рефлексиялық талдау</td>
+              <td>Түлектің тұлғалық картасы (PDF портфолио)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: ADMIN FEEDBACK INBOX (ADMIN ONLY) -->
+    <section id="tab-feedbacks" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">💬 Оқушылардан келген кері байланыс хабарламалары</span>
+            <div style="font-size:0.8rem; color:var(--muted);">Барлық сынып оқушылары жіберген сұрақтар, ұсыныстар мен пікірлер</div>
+          </div>
+          <span class="badge badge-green" id="admin-fb-total-badge">Барлығы: 0 хабарлама</span>
+        </div>
+        <div id="admin-feedback-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ACCOUNTS CREDENTIALS LIST (ADMIN ONLY) -->
+    <section id="tab-accounts" class="section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔐 Пайдаланушылардың логин және парольдері (Әкімші және 60 оқушы)</span>
+          <span class="badge badge-amber">Тек әкімшіге қолжетімді</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Рөлі</th>
+                <th>Сыныбы</th>
+                <th>Т.А.Ә.</th>
+                <th>Логин</th>
+                <th>Пароль</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// 1. REFERENCE DATA: ELECTIVE SUBJECTS & EDUCATIONAL PROGRAM GROUPS (FROM OFFICIAL PDF)
+const electiveProgramsMap = {
+  "Биология – География": [
+    "В001 Педагогика және психология",
+    "В002 Мектепке дейінгі оқыту және тәрбиелеу",
+    "В003 Бастауышта оқыту педагогикасы мен әдістемесі",
+    "В019 Әлеуметтік педагогтарды даярлау",
+    "В020 Арнайы педагогика",
+    "В041 Психология",
+    "В051 Қоршаған орта",
+    "В079 Орман шаруашылығы",
+    "В090 Әлеуметтік жұмыс"
+  ],
+  "Шығармашылық емтихан": [
+    "В004 Бастапқы әскери дайындық мұғалімдерін даярлау",
+    "В005 Дене шынықтыру мұғалімдерін даярлау",
+    "В006 Музыка мұғалімдерін даярлау",
+    "В007 Көркем еңбек және сызу мұғалімдерін даярлау",
+    "В021 Орындаушылық өнер",
+    "В022 Музыкатану",
+    "В023 Режиссура, арт- менеджмент",
+    "В024 Өнертану",
+    "В025 Дирижирлеу",
+    "В026 Композиция",
+    "В027 Театр өнері",
+    "В028 Хореография",
+    "В029 Аудиовизуалды құрылғылар және медиа өндіріс",
+    "В030 Бейнелеу өнері",
+    "В031 Сән, дизайн",
+    "В099 Аспаптық орындау",
+    "В100 Вокалдық өнері",
+    "В101 Дәстүрлі музакалық өнері",
+    "В102 Эстрада өнері",
+    "В103 Кино және теледидар режиссурасы",
+    "В104 Сахналық өнерлердің және цирк режиссурасы",
+    "В105 Анимациялық режиссура",
+    "В106 Операторлық және фото өнері",
+    "В107 Медиаөнер және сандық технологиялар",
+    "В108 Сценография",
+    "В109 Сәндік өнері",
+    "В110 Фэшн дизайны",
+    "В033 Дінтану және теология",
+    "В042 Журналистика және репортер ісі",
+    "В142 Қоғаммен байланыс",
+    "В073 Сәулет",
+    "В092 Тынығу",
+    "В098 Спорт"
+  ],
+  "Дүниежүзі тарихы – География": [
+    "В008 Құқық және экономика негіздері мұғалімдерін даярлау",
+    "В015 Гуманитарлық пәндер мұғалімдерін даярлау",
+    "В032 Философия және этика",
+    "В034 Тарих",
+    "В134 Археология және этнология"
+  ],
+  "Математика – Физика": [
+    "В009 Математика мұғалімдерін даярлау",
+    "В055 Математика және статистика",
+    "В056 Механика",
+    "В059 Коммуникациялар және коммуникациялық технологиялар",
+    "В061 Материалтану және технологиялар",
+    "В161 Материалдар инжинирингі",
+    "В062 Электр техникасы және электроэнергетика",
+    "В162 Жылу энергетикасы",
+    "В063 Электр техникасы және автоматтандыру",
+    "В064 Механика және металл өңдеу",
+    "В065 Көлік техникасы және технологиялар",
+    "В066 Теңіз көлігі және технологиялары",
+    "В067 Әуе көлігі және технологиялары",
+    "В167 Ұшу аппараттары мен қозғалтқыштарды ұшуда пайдалану",
+    "В165 Магистральды желілер және инфрақұрылым",
+    "В265 Темір жол көлігі және технологиялары",
+    "В166 Көліктік имараттар",
+    "В069 Материалдар өндірісі (шыны, қағаз, пластик, ағаш)",
+    "В070 Тоқыма: киім, аяқ киім және былғары бұйымдары",
+    "В071 Тау-кен ісі және пайдалы қазбаларды өндіру",
+    "В171 Металлургия",
+    "В172 Материалдарды қысыммен өңдеу",
+    "В173 Гидромелиорация",
+    "В175 Сумен қамтамасыз ету және суды бұру",
+    "В074 Қала құрылысы, құрылыс жұмыстары және азаматтық құрылыс",
+    "В126 Көлік құрылысы",
+    "В176 Гидротехникалық құрылыс және су ресурстарын басқару",
+    "В076 Стандарттау, сертификаттау және метрология (сала бойынша)",
+    "В081 Жерге орналастыру",
+    "В082 Су ресурстары және суды пайдалану",
+    "В183 Агроинженерия",
+    "В094 Санитарлық- профилактикалық іс- шаралар",
+    "В097 Өрт қауіпсіздігі"
+  ],
+  "Физика – Математика": [
+    "В010 Физика мұғалімдерін даярлау",
+    "В120 Кәсіптік оқыту педагогтарын даярлау (сала бойынша)",
+    "В054 Физика"
+  ],
+  "Математика – Информатика": [
+    "В011 Информатика мұғалімдерін даярлау",
+    "В057 Ақпараттық технологиялар",
+    "В157 Математикалық және компьютерлік модельдеу",
+    "В058 Ақпараттық қауіпсіздік",
+    "В158 Криптология"
+  ],
+  "Химия – Биология": [
+    "В012 Химия мұғалімдерін даярлау",
+    "В053 Химия",
+    "В072 Фармацевтикалық өндіріс технологиясы"
+  ],
+  "Биология – Химия": [
+    "В013 Биология мұғалімдерін даярлау",
+    "В050 Биологиялық және сабақтас ғылымдар",
+    "В068 Азық-түлік өнімдерінің өндірісі",
+    "В077 Өсімдік шаруашылығы",
+    "В078 Мал шаруашылығы",
+    "В080 Балық шаруашылығы",
+    "В083 Ветеринария",
+    "В084 Мейіргер ісі",
+    "В085 Фармация",
+    "ВМ086 Медицина",
+    "ВМ087 Стоматология",
+    "ВМ088 Педиатрия",
+    "В089 Қоғамдық денсаулық сақтау",
+    "ВМ089 Медициналық- профилактикалық іс"
+  ],
+  "География – Дүниежүзі тарихы": [
+    "В014 География мұғалімдерін даярлау"
+  ],
+  "Қазақ тілі – Қазақ әдебиеті": [
+    "В016 Қазақ тілі мен әдебиеті мұғалімдерін даярлау"
+  ],
+  "Орыс тілі – Орыс әдебиеті": [
+    "В017 Орыс тілі мен әдебиеті мұғалімдерін даярлау"
+  ],
+  "Шетел тілі – Дүниежүзі тарихы": [
+    "В018 Шет тілі мұғалімдерін даярлау",
+    "В036 Аударма ісі"
+  ],
+  "Дүниежүзі тарихы – Шетел тілі": [
+    "В234 Мұражай ісі және ескерткіштерді қорғау",
+    "В035 Түркітану",
+    "В135 Шығыстану",
+    "В039 Мәдениеттану",
+    "В040 Саясаттану",
+    "В140 Халықаралық қатынастар және дипломатия"
+  ],
+  "Қазақ/Орыс тілі – Қазақ/Орыс әдебиеті": [
+    "В037 Филология",
+    "В043 Кітапхана ісі, ақпараттарды өңдеу және мұрағат ісі"
+  ],
+  "Математика – География": [
+    "В038 Әлеуметтану",
+    "В044 Менеджмент және басқару",
+    "В045 Аудит және салық салу",
+    "В145 Мемлекеттік аудит",
+    "В046 Қаржы, экономика, банк және сақтандыру ісі",
+    "В047 Маркетинг және жарнама",
+    "В048 Еңбек дағдылары",
+    "В052 Жер туралы ғылым",
+    "В075 Кадастр және жерге орналастыру",
+    "В095 Көлік қызметтері"
+  ],
+  "География – Шетел тілі": [
+    "В141 Халықаралық экономикалық қатынастар",
+    "В091 Туризм",
+    "В093 Мейрамхана ісі және мейманхана бизнесі"
+  ],
+  "Дүниежүзі тарихы – Құқық негіздері": [
+    "В049 Құқық",
+    "В096 Құқық қорғау қызметі"
+  ],
+  "Химия – Физика/Биология": [
+    "В060 Химиялық инженерия және процестер"
+  ]
+};
+
+// Normalize legacy subject strings to exact keys in electiveProgramsMap
+function normalizeSubjectPair(subj) {
+  if (!subj) return "";
+  if (electiveProgramsMap[subj]) return subj;
+  if (subj.includes("Шығармашылық")) return "Шығармашылық емтихан";
+  if (subj.includes("География") && subj.includes("Шет")) return "География – Шетел тілі";
+  if (subj.includes("Математика") && subj.includes("География")) return "Математика – География";
+  if (subj.includes("Математика") && subj.includes("Информатика")) return "Математика – Информатика";
+  if (subj.includes("Физика") && subj.includes("Математика")) return "Физика – Математика";
+  if (subj.includes("Биология") && subj.includes("Химия")) return "Биология – Химия";
+  return subj;
+}
+
+function populateElectiveSubjectsDropdown() {
+  const sel = document.getElementById('st-subjects');
+  const pairs = Object.keys(electiveProgramsMap);
+  sel.innerHTML = '<option value="">— Бейіндік пәндер комбинациясын таңдаңыз —</option>' +
+    pairs.map(p => `<option value="${p}">${p} (${electiveProgramsMap[p].length} БББ тобы)</option>`).join('');
+}
+
+function onElectiveSubjectsChange(preserveCurrentValue = false) {
+  const pair = document.getElementById('st-subjects').value;
+  const hintEl = document.getElementById('elective-programs-hint');
+  const profSel = document.getElementById('st-professions');
+  const prevVal = preserveCurrentValue ? profSel.value : '';
+  const list = electiveProgramsMap[pair] || [];
+
+  if (list.length > 0) {
+    profSel.innerHTML = '<option value="">— БББ тобын таңдаңыз —</option>' +
+      list.map(item => `<option value="${item}">${item}</option>`).join('');
+    if (prevVal) {
+      if (![...profSel.options].some(o => o.value === prevVal)) {
+        const opt = document.createElement('option');
+        opt.value = prevVal;
+        opt.textContent = prevVal;
+        profSel.appendChild(opt);
+      }
+      profSel.value = prevVal;
+    }
+    hintEl.innerHTML = `<strong>Сәйкес БББ топтары саны:</strong> ${list.length} бағыт`;
+  } else {
+    profSel.innerHTML = '<option value="">— Алдымен бейіндік пәндерді таңдаңыз —</option>';
+    if (prevVal) {
+      const opt = document.createElement('option');
+      opt.value = prevVal;
+      opt.textContent = prevVal;
+      profSel.appendChild(opt);
+      profSel.value = prevVal;
+    }
+    hintEl.innerHTML = '';
+  }
+}
+
+// 2. REFERENCE DATA (MBTI & GALLUP & TRAININGS)
+const mbtiProfiles = {
+  "INTJ": { role: "Стратег", desc: "Жүйелі ойлайтын, болашақты болжай білетін аналитик. IT, инженерия, ғылым және стратегиялық менеджментке бейім." },
+  "INTP": { role: "Логик / Ғалым", desc: "Күрделі теориялар мен заңдылықтарды зерттеуді ұнатады. Бағдарламалау, математика, зерттеу салалары қолайлы." },
+  "ENTJ": { role: "Қолбасшы / Көшбасшы", desc: "Табиғи ұйымдастырушы, мақсатқа бағытталған. Бизнес-басқару, құқық, жобаларды басқаруға бейім." },
+  "ENTP": { role: "Жаңашыл / Пікірталасшы", desc: "Креативті идеялар генераторы, стандартты емес шешімдер табады. Стартап, маркетинг, консалтингке бейім." },
+  "INFJ": { role: "Тәлімгер / Кеңесші", desc: "Адамдардың әлеуетін терең түсінетін, құндылықтарға берік тұлға. Психология, педагогика, медицина, HR қолайлы." },
+  "INFP": { role: "Идеалист / Шығармашыл", desc: "Эмпатиясы жоғары, гуманистік бағыттағы тұлға. Өнер, әдебиет, дизайн, психологиялық кеңес беруге бейім." },
+  "ENFJ": { role: "Ұстаз / Шабыттандырушы", desc: "Команданы біріктіре алатын харизмалық көшбасшы. Білім беру, қоғаммен байланыс, HR-менеджментке бейім." },
+  "ENFP": { role: "Белсенді / Шабытшы", desc: "Қарым-қатынасқа ашық, жаңа идеяларға құштар. Журналистика, ивент-менеджмент, креативті индустрия қолайлы." },
+  "ISTJ": { role: "Әкімші / Жүйелеуші", desc: "Жауапкершілігі жоғары, тәртіп пен дәлдікті сүйеді. Қаржы, аудит, мемлекеттік қызмет, логистикаға бейім." },
+  "ISFJ": { role: "Қорғаушы / Қамқоршы", desc: "Ұқыпты, сенімді, өзгелерге көмектесуге дайын. Медицина, фармацевтика, әлеуметтік жұмыс, педагогика қолайлы." },
+  "ESTJ": { role: "Менеджер / Ұйымдастырушы", desc: "Практикалық ойлайтын, процестерді тиімді басқаратын маман. Әкімшілік басқару, өндіріс, экономикаға бейім." },
+  "ESFJ": { role: "Консул / Үйлестіруші", desc: "Ұжымдағы жағымды ахуалды қолдайтын, қамқор тұлға. Сервис, медицина, бастауыш білім беру, HR қолайлы." },
+  "ISTP": { role: "Шебер / Инженер", desc: "Техника мен құралдарды тез меңгеретін практик. Робототехника, авиация, киберқауіпсіздік, инженерия қолайлы." },
+  "ISFP": { role: "Суретші / Эстет", desc: "Сұлулықты сезінетін, икемді және тәжірибешіл. Графикалық/UX дизайн, сәулет, өнер салаларына бейім." },
+  "ESTP": { role: "Кәсіпкер / Тәуекелшіл", desc: "Жылдам әрекет ететін, практикалық нәтижеге бағытталған. Кәсіпкерлік, спорт, сату және дағдарыс менеджменті қолайлы." },
+  "ESFP": { role: "Әртіс / Коммуникатор", desc: "Ашық, энергиясы мол, адамдармен тез тіл табысады. Туризм, медиа, сахна өнері, PR салалары қолайлы." }
+};
+
+const gallupTalents = [
+  { name: "Аналитик (Analytical)", domain: "Стратегиялық ойлау (Strategic Thinking)", cls: "active-str" },
+  { name: "Стратег (Strategic)", domain: "Стратегиялық ойлау (Strategic Thinking)", cls: "active-str" },
+  { name: "Идеяшыл (Ideation)", domain: "Стратегиялық ойлау (Strategic Thinking)", cls: "active-str" },
+  { name: "Оқуға құштар (Learner)", domain: "Стратегиялық ойлау (Strategic Thinking)", cls: "active-str" },
+  { name: "Болашаққа бағдар (Futuristic)", domain: "Стратегиялық ойлау (Strategic Thinking)", cls: "active-str" },
+  { name: "Жауапкершілік (Responsibility)", domain: "Орындаушылық (Executing)", cls: "active-exec" },
+  { name: "Жетістікке жетуші (Achiever)", domain: "Орындаушылық (Executing)", cls: "active-exec" },
+  { name: "Тәртіптілік (Discipline)", domain: "Орындаушылық (Executing)", cls: "active-exec" },
+  { name: "Зейін қою (Focus)", domain: "Орындаушылық (Executing)", cls: "active-exec" },
+  { name: "Қалпына келтіруші (Restorative)", domain: "Орындаушылық (Executing)", cls: "active-exec" },
+  { name: "Эмпатия (Empathy)", domain: "Қарым-қатынас құру (Relationship Building)", cls: "active-rel" },
+  { name: "Үйлесімділік (Harmony)", domain: "Қарым-қатынас құру (Relationship Building)", cls: "active-rel" },
+  { name: "Дамытушы (Developer)", domain: "Қарым-қатынас құру (Relationship Building)", cls: "active-rel" },
+  { name: "Позитив (Positivity)", domain: "Қарым-қатынас құру (Relationship Building)", cls: "active-rel" },
+  { name: "Біріктіруші (Includer)", domain: "Қарым-қатынас құру (Relationship Building)", cls: "active-rel" },
+  { name: "Коммуникация (Communication)", domain: "Ықпал ету (Influencing)", cls: "active-inf" },
+  { name: "Бастамашыл (Activator)", domain: "Ықпал ету (Influencing)", cls: "active-inf" },
+  { name: "Өзіне сенімді (Self-Assurance)", domain: "Ықпал ету (Influencing)", cls: "active-inf" },
+  { name: "Маңыздылық (Significance)", domain: "Ықпал ету (Influencing)", cls: "active-inf" },
+  { name: "Бәсекелестік (Competition)", domain: "Ықпал ету (Influencing)", cls: "active-inf" }
+];
+
+const trainings = [
+  {
+    short: "1. «Мен және менің болашағым»",
+    title: "Модуль 1. «Мен және менің болашағым»",
+    goal: "Топ құру, өзін тану.",
+    exercises: "Танысу ойындары, «Менің өмір сызығым», «Он жылдан кейін».",
+    outcome: "Өз мақсатын сезіну."
+  },
+  {
+    short: "2. «Мен кіммін: күшті жақтарым»",
+    title: "Модуль 2. «Мен кіммін: күшті жақтарым»",
+    goal: "Қабілет пен қасиеттерді анықтау.",
+    exercises: "«Жетістіктер картасы», «Айна» (құрдастардан кері байланыс).",
+    outcome: "Күшті жақтар тізімі."
+  },
+  {
+    short: "3. «Менің қызығушылықтарым мен құндылықтарым»",
+    title: "Модуль 3. «Менің қызығушылықтарым мен құндылықтарым»",
+    goal: "Кәсіби қызығушылық пен құндылықты саналау.",
+    exercises: "Голланд типтері бойынша рөлдік ойын, құндылықтарды рейтингтеу.",
+    outcome: "Басым қызығушылықтар."
+  },
+  {
+    short: "4. «Эмоцияларымды түсінемін»",
+    title: "Модуль 4. «Эмоцияларымды түсінемін»",
+    goal: "Эмоционалдық интеллектінің 1-ші деңгейі: тану және атау.",
+    exercises: "«Эмоция күнделігі», эмоциялар дөңгелегі, мимика жаттығулары.",
+    outcome: "Эмоцияны сөзбен білдіру."
+  },
+  {
+    short: "5. «Стресс пен мазасыздықты басқару»",
+    title: "Модуль 5. «Стресс пен мазасыздықты басқару»",
+    goal: "Емтихан мен таңдау алдындағы мазасыздықпен жұмыс.",
+    exercises: "Тыныс алу, релаксация, «Уайымдар жәшігі», когнитивті қайта бағалау.",
+    outcome: "3–4 өзін-өзі реттеу тәсілі."
+  },
+  {
+    short: "6. «Мамандықтар әлемі»",
+    title: "Модуль 6. «Мамандықтар әлемі»",
+    goal: "Еңбек нарығымен танысу.",
+    exercises: "Мамандық «паспорты», «Атлас жаңа кәсіптер», кәсіп иелерімен кездесу.",
+    outcome: "Таңдау үшін ақпараттық база."
+  },
+  {
+    short: "7. «Шешім қабылдау және қысыммен күресу»",
+    title: "Модуль 7. «Шешім қабылдау және қысыммен күресу»",
+    goal: "Таңдау дағдысы, ата-ана/құрдас қысымына тұрақтылық.",
+    exercises: "«Таразы» әдісі, рөлдік ойын «Ата-анамен әңгіме», ассертивтілік.",
+    outcome: "Негізделген шешім алгоритмі."
+  },
+  {
+    short: "8. «Менің жеке жоспарым»",
+    title: "Модуль 8. «Менің жеке жоспарым»",
+    goal: "Даму траекториясын құру.",
+    exercises: "SMART-мақсат, «А жоспар / Б жоспар», тұлғалық картаны қорытындылау.",
+    outcome: "Жеке кәсіби жоспар."
+  }
+];
+
+// 3. 60 STUDENTS (9 «А»: student001-020, 9 «Б»: student021-040, 9 «С»: student041-060)
+const rawRosters = {
+  "9 «А»": [
+    "Абдрахманов Нурсултан Ерланович", "Абилова Дана Ержановна", "Ахметова Айгерим Нурлановна", "Аманжолов Темирлан Аскарович",
+    "Байжанова Сабина Дастановна", "Бейсенова Айзере Талгатовна", "Дюсенов Артур Бакытович", "Ержанов Расул Маратович",
+    "Жаксыбеков Дастан Ержанович", "Жумабаева Динара Сериковна", "Искакова Меруерт Нурбековна", "Калиева Алия Мирасовна",
+    "Касымова Аружан Ермековна", "Кенжебаев Алихан Талгатович", "Муратбекова Асель Кайратовна", "Мукашев Данияр Куатович",
+    "Нурпеисова Камила Асхатовна", "Омаров Бекзат Кайратович", "Оспанова Мадина Бауыржановна", "Садыкова Жанель Руслановна"
+  ],
+  "9 «Б»": [
+    "Алдабергенов Санжар Нурбекович", "Алимбекова Малика Ержановна", "Анарбекова Зарина Кайратовна", "Байтурсынова Молдир Асхатовна",
+    "Бектурганов Нурдаулет Ермекович", "Бисенов Жандос Каримович", "Ермаханов Амир Дауренович", "Жексенова Альбина Нурлановна",
+    "Жунусов Адиль Бахытович", "Ибраева Ляззат Муратовна", "Каирбеков Тимур Сабитович", "Кайыргалиева Салтанат Дулатовна",
+    "Кудайбергенова Аяна Сайрановна", "Мухамедова Раушан Талгатовна", "Нугманова Айдана Галымовна", "Нурлыбаев Бауыржан Мухтарович",
+    "Рахимова Назерке Болатовна", "Сапаров Мейрам Едилович", "Сатыбалдиева Нурай Маратовна", "Сулейменов Мирас Аманович"
+  ],
+  "9 «С»": [
+    "Абдуллина Гаухар Рустемовна", "Абишев Ернар Нурланович", "Акбергенова Акмарал Тимуровна", "Бейсембаев Рамазан Айтжанович",
+    "Бекмуханбетова Дарига Сагатовна", "Даулетов Султан Канатович", "Есенова Ару Жаслановна", "Есимханов Азамат Кайратович",
+    "Жакупова Улжан Нурсултановна", "Кабдолдина Индет Айдаровна", "Каримова Айгуль Мейрамовна", "Кожахметов Алмас Болатович",
+    "Курманова Томирис Азаматовна", "Кусаинов Алишер Муратович", "Мейрамова Каусар Берикбаевна", "Мейрханов Касым Сейтжанович",
+    "Мырзахметова Диана Ильясовна", "Нуржанов Мади Асланович", "Нурмаганбетова Хадиша Саматовна", "Орынбаева Айым Даулетовна"
+  ]
+};
+
+const archetypes = [
+  {
+    type: "I — Зерттеушілік бағыт (Investigative)",
+    subjects: "Математика – Информатика",
+    professions: "В057 Ақпараттық технологиялар",
+    mbti: { ei: "I", sn: "N", tf: "T", jp: "J" },
+    gallupDomain: "Стратегиялық ойлау (Strategic Thinking)",
+    gallupTop5: ["Аналитик (Analytical)", "Стратег (Strategic)", "Оқуға құштар (Learner)", "Зейін қою (Focus)", "Жауапкершілік (Responsibility)"],
+    scores: { cog: 9, mot: 8, emo: 7, soc: 7, org: 8, dec: 8 },
+    doneCount: 8,
+    conclusion: "Логикалық-аналитикалық қабілеті жоғары. IT және цифрлық технологиялар бағытына бейімділігі айқын.",
+    recommendations: "Бағдарламалау және математика бағытындағы бейіндік сыныпты таңдау; олимпиадалық жобаларға қатысу."
+  },
+  {
+    type: "S — Әлеуметтік бағыт (Social)",
+    subjects: "Биология – Химия",
+    professions: "В086 Жалпы медицина",
+    mbti: { ei: "E", sn: "N", tf: "F", jp: "J" },
+    gallupDomain: "Қарым-қатынас құру (Relationship Building)",
+    gallupTop5: ["Эмпатия (Empathy)", "Дамытушы (Developer)", "Үйлесімділік (Harmony)", "Коммуникация (Communication)", "Жауапкершілік (Responsibility)"],
+    scores: { cog: 8, mot: 9, emo: 6, soc: 9, org: 8, dec: 7 },
+    doneCount: 7,
+    conclusion: "Эмпатия мен коммуникативтік дағдылары жоғары. Адамдармен жұмыс істеу және көмек көрсету салаларына лайық.",
+    recommendations: "Емтихан алдындағы эмоциялық тұрақтылықты нығайту (Модуль 5 әдістері); еріктілік жобаларға қатысу."
+  },
+  {
+    type: "R — Реалистік бағыт (Realistic)",
+    subjects: "Физика – Математика",
+    professions: "В010 Физика мұғалімдерін даярлау / Инженерия",
+    mbti: { ei: "I", sn: "S", tf: "T", jp: "P" },
+    gallupDomain: "Орындаушылық (Executing)",
+    gallupTop5: ["Қалпына келтіруші (Restorative)", "Жетістікке жетуші (Achiever)", "Тәртіптілік (Discipline)", "Зейін қою (Focus)", "Аналитик (Analytical)"],
+    scores: { cog: 8, mot: 7, emo: 8, soc: 6, org: 7, dec: 7 },
+    doneCount: 6,
+    conclusion: "Практикалық және инженерлік ойлауы дамыған. Техникалық жүйелермен жұмыс істеуге қызығушылығы тұрақты.",
+    recommendations: "Техникалық колледж немесе физика-математика бейіні бойынша «А жоспар / Б жоспар» құру."
+  },
+  {
+    type: "E — Кәсіпкерлік бағыт (Enterprising)",
+    subjects: "Математика – География",
+    professions: "В044 Менеджмент және басқару",
+    mbti: { ei: "E", sn: "N", tf: "T", jp: "J" },
+    gallupDomain: "Ықпал ету (Influencing)",
+    gallupTop5: ["Коммуникация (Communication)", "Бастамашыл (Activator)", "Бәсекелестік (Competition)", "Өзіне сенімді (Self-Assurance)", "Стратег (Strategic)"],
+    scores: { cog: 8, mot: 8, emo: 8, soc: 9, org: 8, dec: 8 },
+    doneCount: 8,
+    conclusion: "Көшбасшылық әлеуеті мен шешім қабылдау дербестігі жоғары. Басқару және экономика салаларына бейім.",
+    recommendations: "Дебат клубына және мектептік стартап-жобаларға қатысу; шешім қабылдау алгоритмін (Модуль 7) бекіту."
+  },
+  {
+    type: "A — Артистік бағыт (Artistic)",
+    subjects: "Шығармашылық емтихан",
+    professions: "В031 Сән, дизайн / UX-UI Дизайн",
+    mbti: { ei: "E", sn: "N", tf: "F", jp: "P" },
+    gallupDomain: "Стратегиялық ойлау (Strategic Thinking)",
+    gallupTop5: ["Идеяшыл (Ideation)", "Болашаққа бағдар (Futuristic)", "Эмпатия (Empathy)", "Позитив (Positivity)", "Коммуникация (Communication)"],
+    scores: { cog: 7, mot: 7, emo: 6, soc: 8, org: 6, dec: 6 },
+    doneCount: 5,
+    conclusion: "Креативті ойлауы мен бейнелік қабылдауы ерекше. Шығармашылық және цифрлық дизайн бағыттарына бейім.",
+    recommendations: "Жеке портфолио жинақтау; уақытты жоспарлау және өзін-өзі ұйымдастыру дағдыларын дамыту."
+  },
+  {
+    type: "C — Конвенционалды бағыт (Conventional)",
+    subjects: "Математика – География",
+    professions: "В046 Қаржы, экономика, банк және сақтандыру ісі",
+    mbti: { ei: "I", sn: "S", tf: "T", jp: "J" },
+    gallupDomain: "Орындаушылық (Executing)",
+    gallupTop5: ["Жауапкершілік (Responsibility)", "Тәртіптілік (Discipline)", "Зейін қою (Focus)", "Аналитик (Analytical)", "Жетістікке жетуші (Achiever)"],
+    scores: { cog: 8, mot: 7, emo: 7, soc: 6, org: 8, dec: 7 },
+    doneCount: 6,
+    conclusion: "Құрылымдық жүйелермен, құжаттармен және сандық деректермен жұмыс істеуге ұқыптылық пен дәлдік танытады.",
+    recommendations: "Экономика, қаржылық сауаттылық және цифрлық есеп бағытындағы бейіндік пәндерді таңдау."
+  }
+];
+
+function pad3(n) {
+  return String(n).padStart(3, '0');
+}
+
+function buildInitialStudents() {
+  const list = [];
+  let idCounter = 1;
+  Object.entries(rawRosters).forEach(([gradeName, names]) => {
+    names.forEach((fullName, idx) => {
+      const arch = archetypes[(idCounter + idx) % archetypes.length];
+      const mods = trainings.map((t, mIdx) => ({
+        done: mIdx < arch.doneCount,
+        score: mIdx < arch.doneCount ? (mIdx % 2 === 0 ? 5 : 4) : "",
+        note: mIdx < arch.doneCount ? t.outcome : ""
+      }));
+      const isFemale = /(овна|евна|қызы)$/i.test(fullName.trim());
+      const loginCode = `student${pad3(idCounter)}`;
+      list.push({
+        id: idCounter++,
+        login: loginCode,
+        password: loginCode,
+        name: fullName,
+        gender: isFemale ? "Қыз" : "Ұл",
+        grade: gradeName,
+        type: arch.type,
+        subjects: arch.subjects,
+        professions: arch.professions,
+        mbti: { ...arch.mbti },
+        gallupDomain: arch.gallupDomain,
+        gallupTop5: [...arch.gallupTop5],
+        scores: { ...arch.scores },
+        modules: mods,
+        conclusion: arch.conclusion,
+        recommendations: arch.recommendations,
+        feedbacks: []
+      });
+    });
+  });
+  return list;
+}
+
+const STORAGE_KEY = 'proforient_students_9abc_v7_auth';
+const SESSION_KEY = 'proforient_auth_session_v7';
+
+let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || buildInitialStudents();
+students.forEach((s, i) => {
+  if (!s.login) s.login = `student${pad3(i + 1)}`;
+  if (!s.password) s.password = s.login;
+  if (!Array.isArray(s.feedbacks)) s.feedbacks = [];
+  s.subjects = normalizeSubjectPair(s.subjects);
+});
+
+let currentSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+let currentId = students[0]?.id || null;
+let selectedGallup = [];
+let classFilter = 'ALL';
+let analyticsClassFilter = 'ALL';
+
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+}
+
+// 4. AUTHENTICATION & ROLE ACCESS CONTROL (1-2-3 sequential tab numbering for students!)
+function togglePasswordVisibility() {
+  const inp = document.getElementById('login-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('login-username').value.trim().toLowerCase();
+  const p = document.getElementById('login-password').value.trim();
+  const errBox = document.getElementById('login-error');
+
+  if (u === 'admin' && p === '1234') {
+    errBox.style.display = 'none';
+    currentSession = { role: 'admin', login: 'admin', name: 'Әкімші (Психолог)' };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+    applyAuthUI();
+    return;
+  }
+
+  const foundStudent = students.find(
+    s => s.login.toLowerCase() === u && s.password === p
+  );
+
+  if (foundStudent) {
+    errBox.style.display = 'none';
+    currentSession = {
+      role: 'student',
+      login: foundStudent.login,
+      studentId: foundStudent.id,
+      name: foundStudent.name
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+    applyAuthUI();
+    return;
+  }
+
+  errBox.style.display = 'block';
+}
+
+function logoutUser() {
+  currentSession = null;
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function applyAuthUI() {
+  if (!currentSession) {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-shell').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+
+  const isAdmin = currentSession.role === 'admin';
+
+  // Toggle admin-only elements
+  document.querySelectorAll('.admin-only').forEach(el => {
+    el.style.display = isAdmin ? '' : 'none';
+  });
+
+  // Lock/unlock admin-only form fields inside personality card
+  document.querySelectorAll('.admin-lock').forEach(el => {
+    el.disabled = !isAdmin;
+  });
+
+  // Unlock elective subjects & future profession fields for both Admin and Student
+  document.getElementById('st-subjects').disabled = false;
+  document.getElementById('st-professions').disabled = false;
+
+  const layoutWrap = document.getElementById('student-layout-wrap');
+  const noticeEl = document.getElementById('student-cabinet-notice');
+
+  if (isAdmin) {
+    document.getElementById('current-user-pill').innerText = '🛡️ Әкімші (admin)';
+    document.getElementById('header-subtitle').innerText = 'Оқушылардың тұлғалық картасы (Барлық 60 оқушы)';
+    document.getElementById('nav-btn-card').innerText = '1. Оқушының тұлғалық картасы (60 оқушы)';
+    document.getElementById('nav-btn-analytics').innerText = '2. Сыныптар бойынша жиынтық мониторинг';
+    document.getElementById('nav-btn-trainings').innerText = '3. Профориентациялық тренингтер (8 модуль)';
+    document.getElementById('nav-btn-program').innerText = '4. Бағдарлама паспорты және қосымша форматтар';
+    layoutWrap.classList.remove('single-student-mode');
+    noticeEl.style.display = 'none';
+    updateAdminFeedbackViews();
+    renderAccountsTable();
+    selectStudent(currentId || students[0].id);
+    renderAnalytics();
+  } else {
+    const st = students.find(x => x.id === currentSession.studentId) || students[0];
+    currentId = st.id;
+    document.getElementById('current-user-pill').innerText = `🎓 ${st.name} (${st.grade})`;
+    document.getElementById('header-subtitle').innerText = `Жеке кабинет: ${st.name} • ${st.grade} сынып`;
+    // Sequential 1, 2, 3 numbering for student navigation tabs!
+    document.getElementById('nav-btn-card').innerText = '1. Менің тұлғалық картам';
+    document.getElementById('nav-btn-trainings').innerText = '2. Профориентациялық тренингтер (8 модуль)';
+    document.getElementById('nav-btn-program').innerText = '3. Бағдарлама паспорты және қосымша форматтар';
+    layoutWrap.classList.add('single-student-mode');
+    noticeEl.style.display = 'block';
+    selectStudent(st.id);
+  }
+
+  switchTab('card', document.getElementById('nav-btn-card'));
+}
+
+// 5. FEEDBACK SYSTEM (Student -> Admin)
+function sendStudentFeedback() {
+  const s = students.find(x => x.id === currentId);
+  if (!s) return;
+  const input = document.getElementById('student-fb-input');
+  const text = input.value.trim();
+  if (!text) {
+    alert("Алдымен кері байланыс мәтінін жазыңыз.");
+    return;
+  }
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('kk-KZ') + ' ' + now.toLocaleTimeString('kk-KZ', { hour: '2-digit', minute: '2-digit' });
+  const senderLabel = (currentSession && currentSession.role === 'admin')
+    ? `Әкімші (оқушы картасына жазба)`
+    : `${s.name} (${s.grade})`;
+
+  if (!Array.isArray(s.feedbacks)) s.feedbacks = [];
+  s.feedbacks.unshift({
+    id: Date.now(),
+    date: dateStr,
+    sender: senderLabel,
+    text: text,
+    readByAdmin: currentSession && currentSession.role === 'admin'
+  });
+
+  input.value = '';
+  saveToStorage();
+  renderCardFeedbackHistory(s);
+  updateAdminFeedbackViews();
+
+  const statusEl = document.getElementById('fb-sent-status');
+  statusEl.innerText = '✅ Хабарламаңыз әкімшіге сәтті жіберілді!';
+  setTimeout(() => { statusEl.innerText = ''; }, 4000);
+}
+
+function renderCardFeedbackHistory(s) {
+  const list = s.feedbacks || [];
+  document.getElementById('card-fb-badge').innerText = `${list.length} хабарлама`;
+  const container = document.getElementById('card-feedback-history');
+  if (list.length === 0) {
+    container.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); font-style:italic;">Әзірге жіберілген хабарламалар жоқ.</div>`;
+    return;
+  }
+  container.innerHTML = list.map(fb => `
+    <div class="feedback-item">
+      <div class="feedback-meta">
+        <strong>${fb.sender}</strong>
+        <span>🕒 ${fb.date}</span>
+      </div>
+      <div style="font-size:0.88rem; color:#0f172a; white-space:pre-wrap;">${fb.text}</div>
+    </div>
+  `).join('');
+}
+
+function updateAdminFeedbackViews() {
+  const allFbs = [];
+  students.forEach(s => {
+    (s.feedbacks || []).forEach(fb => {
+      allFbs.push({
+        studentId: s.id,
+        studentName: s.name,
+        grade: s.grade,
+        login: s.login,
+        date: fb.date,
+        text: fb.text,
+        id: fb.id
+      });
+    });
+  });
+
+  allFbs.sort((a, b) => b.id - a.id);
+
+  const navBadge = document.getElementById('nav-fb-count');
+  if (navBadge) navBadge.innerText = allFbs.length;
+
+  const totalBadge = document.getElementById('admin-fb-total-badge');
+  if (totalBadge) totalBadge.innerText = `Барлығы: ${allFbs.length} хабарлама`;
+
+  const listEl = document.getElementById('admin-feedback-list');
+  if (!listEl) return;
+
+  if (allFbs.length === 0) {
+    listEl.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Оқушылардан әзірге кері байланыс хабарламалары түскен жоқ.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = allFbs.map((item, idx) => `
+    <div class="feedback-item" style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+      <div style="flex:1; min-width:250px;">
+        <div class="feedback-meta">
+          <span><strong>${idx + 1}. ${item.studentName}</strong> • <span class="badge badge-blue">${item.grade}</span> • <code>${item.login}</code></span>
+          <span>🕒 ${item.date}</span>
+        </div>
+        <div style="font-size:0.9rem; color:#0f172a; margin-top:0.3rem; white-space:pre-wrap;">${item.text}</div>
+      </div>
+      <button class="btn btn-outline" style="font-size:0.78rem; padding:0.35rem 0.7rem;" onclick="selectStudent(${item.studentId}); switchTab('card', document.getElementById('nav-btn-card'));">
+        Картасын ашу →
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderAccountsTable() {
+  const tbody = document.getElementById('accounts-table-body');
+  if (!tbody) return;
+  let rows = `
+    <tr style="background:#fef3c7;">
+      <td><strong>0</strong></td>
+      <td><span class="badge badge-amber">Әкімші</span></td>
+      <td>Барлық сыныптар</td>
+      <td><strong>Психолог / Әкімші</strong></td>
+      <td><code>admin</code></td>
+      <td><code>1234</code></td>
+    </tr>
+  `;
+  rows += students.map((s, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><span class="badge badge-blue">Оқушы</span></td>
+      <td>${s.grade}</td>
+      <td>${s.name}</td>
+      <td><code>${s.login}</code></td>
+      <td><code>${s.password}</code></td>
+    </tr>
+  `).join('');
+  tbody.innerHTML = rows;
+}
+
+// 6. RENDER TRAININGS METHODOLOGY TAB
+function renderTrainings() {
+  const container = document.getElementById('training-list');
+  container.innerHTML = trainings.map((t, i) => `
+    <div class="module-item ${i === 0 ? 'open' : ''}">
+      <div class="module-head" onclick="this.parentElement.classList.toggle('open')">
+        <span>${t.title}</span>
+        <span style="color:var(--primary-light); font-size:0.85rem;">Ашу / Жабу ▾</span>
+      </div>
+      <div class="module-body">
+        <p style="margin-bottom:0.5rem;"><strong>Мақсаты:</strong> ${t.goal}</p>
+        <p style="margin-bottom:0.5rem;"><strong>Негізгі жаттығулар:</strong> ${t.exercises}</p>
+        <p><strong>Нәтиже:</strong> <span style="color:var(--accent); font-weight:600;">${t.outcome}</span></p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 7. STUDENT LIST & FILTERING
+function setClassFilter(cls, btn) {
+  classFilter = cls;
+  btn.parentElement.querySelectorAll('.class-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderStudentList();
+}
+
+function renderStudentList() {
+  const query = document.getElementById('search-student').value.toLowerCase();
+  const container = document.getElementById('student-list-container');
+
+  const filtered = students.filter(s => {
+    const matchClass = (classFilter === 'ALL') || (s.grade === classFilter);
+    const code = (s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp).toLowerCase();
+    const loginStr = (s.login || '').toLowerCase();
+    const matchQuery = s.name.toLowerCase().includes(query) || s.grade.toLowerCase().includes(query) || code.includes(query) || loginStr.includes(query);
+    return matchClass && matchQuery;
+  });
+
+  document.getElementById('total-count').innerText = filtered.length;
+
+  container.innerHTML = filtered.map((s, idx) => {
+    const avg = (Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6).toFixed(1);
+    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const doneCnt = (s.modules || []).filter(m => m.done).length;
+    const fbCnt = (s.feedbacks || []).length;
+    const fbBadge = fbCnt > 0 ? ` • 💬 ${fbCnt}` : '';
+    return `
+      <div class="student-item ${s.id === currentId ? 'selected' : ''}" onclick="selectStudent(${s.id})">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.4rem;">
+          <span style="font-weight:700; font-size:0.88rem;">${idx + 1}. ${s.name}</span>
+          <span class="badge badge-purple" style="font-size:0.68rem;">${code}</span>
+        </div>
+        <div style="font-size:0.76rem; color:var(--muted); margin-top:0.2rem;">
+          <strong>${s.grade}</strong> • Логин: <strong>${s.login}</strong> • Балл: <strong>${avg}</strong> • Тренинг: <strong>${doneCnt}/8</strong>${fbBadge}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectStudent(id) {
+  currentId = id;
+  const s = students.find(x => x.id === id);
+  if (!s) return;
+
+  document.getElementById('card-login-tag').innerText = `Логин: ${s.login}`;
+  document.getElementById('st-name').value = s.name;
+  document.getElementById('st-gender').value = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+  document.getElementById('st-grade').value = s.grade;
+  document.getElementById('st-type').value = s.type;
+
+  const normSubj = normalizeSubjectPair(s.subjects);
+  const subjSel = document.getElementById('st-subjects');
+  if (normSubj && ![...subjSel.options].some(o => o.value === normSubj)) {
+    const opt = document.createElement('option');
+    opt.value = normSubj;
+    opt.textContent = normSubj;
+    subjSel.appendChild(opt);
+  }
+  subjSel.value = normSubj;
+  onElectiveSubjectsChange(false);
+
+  const profSel = document.getElementById('st-professions');
+  const savedProf = s.professions || "";
+  if (savedProf && ![...profSel.options].some(o => o.value === savedProf)) {
+    const opt = document.createElement('option');
+    opt.value = savedProf;
+    opt.textContent = savedProf;
+    profSel.appendChild(opt);
+  }
+  profSel.value = savedProf;
+  document.getElementById('st-conclusion').value = s.conclusion || "";
+  document.getElementById('st-recommendations').value = s.recommendations || "";
+
+  document.getElementById('mbti-ei').value = s.mbti?.ei || "I";
+  document.getElementById('mbti-sn').value = s.mbti?.sn || "N";
+  document.getElementById('mbti-tf').value = s.mbti?.tf || "T";
+  document.getElementById('mbti-jp').value = s.mbti?.jp || "J";
+  updateMbtiSummary();
+
+  document.getElementById('gallup-domain').value = s.gallupDomain || "Стратегиялық ойлау (Strategic Thinking)";
+  selectedGallup = [...(s.gallupTop5 || [])];
+  updateGallupUI();
+
+  ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].forEach(k => {
+    const el = document.getElementById(`sc-${k}`);
+    el.value = s.scores[k];
+    document.getElementById(`val-sc-${k}`).innerText = s.scores[k];
+  });
+
+  renderStudentTrainingTracker(s.modules || []);
+  renderCardFeedbackHistory(s);
+  renderStudentList();
+  drawRadarAndStatus();
+}
+
+// 8. MBTI & GALLUP UI UPDATES
+function updateMbtiSummary() {
+  const code = document.getElementById('mbti-ei').value +
+               document.getElementById('mbti-sn').value +
+               document.getElementById('mbti-tf').value +
+               document.getElementById('mbti-jp').value;
+  const info = mbtiProfiles[code] || { role: "", desc: "" };
+  document.getElementById('mbti-badge').innerText = `${code} — ${info.role}`;
+  document.getElementById('mbti-desc').innerHTML = `<strong>${code} (${info.role}):</strong> ${info.desc}`;
+}
+
+function updateGallupUI() {
+  const domain = document.getElementById('gallup-domain').value;
+  document.getElementById('gallup-domain-badge').innerText = domain.split('(')[0].trim();
+
+  const container = document.getElementById('gallup-chips-container');
+  container.innerHTML = gallupTalents.map(t => {
+    const isSel = selectedGallup.includes(t.name);
+    return `<span class="gallup-chip ${isSel ? t.cls : ''}" onclick="toggleGallupTalent('${t.name}')">${t.name}</span>`;
+  }).join('');
+
+  document.getElementById('gallup-selected-summary').innerText =
+    selectedGallup.length > 0
+      ? `Таңдалған Топ-${selectedGallup.length}: ${selectedGallup.join(', ')}`
+      : "Таланттар таңдалмаған (жоғарыдан 5 талантқа дейін белгілеңіз)";
+}
+
+function toggleGallupTalent(name) {
+  if (!currentSession || currentSession.role !== 'admin') return;
+  if (selectedGallup.includes(name)) {
+    selectedGallup = selectedGallup.filter(x => x !== name);
+  } else {
+    if (selectedGallup.length >= 5) {
+      alert("Gallup CliftonStrengths стандарты бойынша ең көбі 5 жетекші талант (Top-5) таңдалады.");
+      return;
+    }
+    selectedGallup.push(name);
+  }
+  updateGallupUI();
+}
+
+// 9. TRAINING TRACKER INSIDE STUDENT CARD
+function renderStudentTrainingTracker(modules) {
+  const isAdmin = currentSession && currentSession.role === 'admin';
+  const disAttr = isAdmin ? '' : 'disabled';
+  const tbody = document.getElementById('student-training-tracker-body');
+  tbody.innerHTML = trainings.map((t, idx) => {
+    const m = modules[idx] || { done: false, score: "", note: "" };
+    const effectiveScore = m.done ? (m.score || "") : (m.score === "" || m.score === undefined ? "" : m.score);
+    return `
+      <tr>
+        <td style="text-align:center;">
+          <input type="checkbox" id="mod-done-${idx}" ${m.done ? 'checked' : ''} ${disAttr} onchange="onToggleModule(${idx})" style="width:17px; height:17px; accent-color:var(--accent); cursor:pointer;">
+        </td>
+        <td style="font-weight:600; font-size:0.84rem;">${t.short}</td>
+        <td>
+          <select id="mod-score-${idx}" ${disAttr} style="padding:0.3rem 0.5rem; font-size:0.82rem;">
+            <option value="" ${effectiveScore === "" ? 'selected' : ''}>— Таңдалмаған (бос) —</option>
+            <option value="5" ${effectiveScore == 5 ? 'selected' : ''}>5 — Жоғары белсенділік</option>
+            <option value="4" ${effectiveScore == 4 ? 'selected' : ''}>4 — Жақсы меңгерді</option>
+            <option value="3" ${effectiveScore == 3 ? 'selected' : ''}>3 — Орташа қатысты</option>
+            <option value="2" ${effectiveScore == 2 ? 'selected' : ''}>2 — Қосымша жұмыс қажет</option>
+          </select>
+        </td>
+        <td>
+          <input type="text" id="mod-note-${idx}" ${disAttr} value="${(m.note || '').replace(/"/g, '&quot;')}" placeholder="Нәтиже: ${t.outcome}" style="padding:0.3rem 0.5rem; font-size:0.82rem;">
+        </td>
+      </tr>
+    `;
+  }).join('');
+  recalcTrainingProgress();
+}
+
+function onToggleModule(idx) {
+  const cb = document.getElementById(`mod-done-${idx}`);
+  const sel = document.getElementById(`mod-score-${idx}`);
+  if (cb && sel) {
+    if (!cb.checked) {
+      sel.value = "";
+    } else if (sel.value === "") {
+      sel.value = "5";
+    }
+  }
+  recalcTrainingProgress();
+}
+
+function recalcTrainingProgress() {
+  let done = 0;
+  for (let i = 0; i < 8; i++) {
+    const cb = document.getElementById(`mod-done-${i}`);
+    if (cb && cb.checked) done++;
+  }
+  const pct = Math.round((done / 8) * 100);
+  document.getElementById('training-progress-badge').innerText = `${done} / 8 модуль (${pct}%)`;
+  document.getElementById('training-progress-bar').style.width = `${pct}%`;
+}
+
+// 10. SAVE / ADD / DELETE STUDENT
+function updateSlider(el) {
+  document.getElementById(`val-${el.id}`).innerText = el.value;
+  drawRadarAndStatus();
+}
+
+function updateLivePreview() {
+  drawRadarAndStatus();
+}
+
+function saveCurrentStudent() {
+  const s = students.find(x => x.id === currentId);
+  if (!s) return;
+
+  const isAdmin = currentSession && currentSession.role === 'admin';
+
+  s.subjects = document.getElementById('st-subjects').value;
+  s.professions = document.getElementById('st-professions').value;
+
+  if (isAdmin) {
+    s.name = document.getElementById('st-name').value || "Аты-жөні көрсетілмеген";
+    s.gender = document.getElementById('st-gender').value;
+    s.grade = document.getElementById('st-grade').value;
+    s.type = document.getElementById('st-type').value;
+    s.conclusion = document.getElementById('st-conclusion').value;
+    s.recommendations = document.getElementById('st-recommendations').value;
+
+    s.mbti = {
+      ei: document.getElementById('mbti-ei').value,
+      sn: document.getElementById('mbti-sn').value,
+      tf: document.getElementById('mbti-tf').value,
+      jp: document.getElementById('mbti-jp').value
+    };
+    s.gallupDomain = document.getElementById('gallup-domain').value;
+    s.gallupTop5 = [...selectedGallup];
+
+    ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].forEach(k => {
+      s.scores[k] = parseInt(document.getElementById(`sc-${k}`).value);
+    });
+
+    s.modules = [];
+    for (let i = 0; i < 8; i++) {
+      const rawVal = document.getElementById(`mod-score-${i}`).value;
+      s.modules.push({
+        done: document.getElementById(`mod-done-${i}`).checked,
+        score: rawVal === "" ? "" : parseInt(rawVal),
+        note: document.getElementById(`mod-note-${i}`).value
+      });
+    }
+  }
+
+  saveToStorage();
+  if (isAdmin) {
+    renderStudentList();
+    drawRadarAndStatus();
+    renderAnalytics();
+    renderAccountsTable();
+  }
+  alert("Өзгерістер сәтті сақталды!");
+}
+
+function addNewStudent() {
+  if (!currentSession || currentSession.role !== 'admin') return;
+  const newId = Date.now();
+  const nextNum = students.length + 1;
+  const loginCode = `student${pad3(nextNum)}`;
+  students.unshift({
+    id: newId,
+    login: loginCode,
+    password: loginCode,
+    name: "Жаңа оқушы",
+    gender: "Қыз",
+    grade: classFilter === 'ALL' ? '9 «А»' : classFilter,
+    type: "S — Әлеуметтік бағыт (Social)",
+    subjects: "",
+    professions: "",
+    mbti: { ei: "E", sn: "N", tf: "F", jp: "J" },
+    gallupDomain: "Қарым-қатынас құру (Relationship Building)",
+    gallupTop5: ["Эмпатия (Empathy)", "Коммуникация (Communication)"],
+    scores: { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 },
+    modules: trainings.map(() => ({ done: false, score: "", note: "" })),
+    conclusion: "",
+    recommendations: "",
+    feedbacks: []
+  });
+  saveToStorage();
+  selectStudent(newId);
+  renderAnalytics();
+  renderAccountsTable();
+}
+
+function deleteCurrentStudent() {
+  if (!currentSession || currentSession.role !== 'admin') return;
+  if (students.length <= 1) return alert("Кемінде бір оқушы картасы қалуы тиіс.");
+  students = students.filter(x => x.id !== currentId);
+  saveToStorage();
+  selectStudent(students[0].id);
+  renderAnalytics();
+  renderAccountsTable();
+  updateAdminFeedbackViews();
+}
+
+// 11. SVG RADAR CHART
+function drawRadarAndStatus() {
+  const vals = ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].map(k => parseInt(document.getElementById(`sc-${k}`).value));
+  const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+
+  const ind = document.getElementById('readiness-indicator');
+  if (avg >= 7.5) {
+    ind.style.background = '#d1fae5'; ind.style.color = '#065f46';
+    ind.innerText = `Кәсіби өзін-өзі анықтау деңгейі: ЖОҒАРЫ (${avg.toFixed(1)} / 10)`;
+  } else if (avg >= 5.5) {
+    ind.style.background = '#fef3c7'; ind.style.color = '#92400e';
+    ind.innerText = `Кәсіби өзін-өзі анықтау деңгейі: ОРТАША (${avg.toFixed(1)} / 10) — қолдау қажет`;
+  } else {
+    ind.style.background = '#fee2e2'; ind.style.color = '#991b1b';
+    ind.innerText = `Кәсіби өзін-өзі анықтау деңгейі: ТӨМЕН (${avg.toFixed(1)} / 10) — жеке сүйемелдеу тобы`;
+  }
+
+  const cx = 150, cy = 135, maxR = 90;
+  const labels = ["Таным", "Мотивация", "Эмоция", "Коммуникация", "Soft Skills", "Дербестік"];
+  let svgHtml = '';
+
+  for (let level = 2; level <= 10; level += 2) {
+    const r = (level / 10) * maxR;
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const angle = (Math.PI / 3) * i - Math.PI / 2;
+      pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
+    }
+    svgHtml += `<polygon points="${pts.join(' ')}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
+  }
+
+  const dataPts = [];
+  for (let i = 0; i < 6; i++) {
+    const angle = (Math.PI / 3) * i - Math.PI / 2;
+    const x2 = cx + maxR * Math.cos(angle);
+    const y2 = cy + maxR * Math.sin(angle);
+    svgHtml += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="1"/>`;
+
+    const lx = cx + (maxR + 24) * Math.cos(angle);
+    const ly = cy + (maxR + 18) * Math.sin(angle);
+    svgHtml += `<text x="${lx}" y="${ly}" font-size="10" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">${labels[i]}</text>`;
+
+    const vr = (vals[i] / 10) * maxR;
+    dataPts.push(`${cx + vr * Math.cos(angle)},${cy + vr * Math.sin(angle)}`);
+  }
+
+  svgHtml += `<polygon points="${dataPts.join(' ')}" fill="rgba(74,222,128,0.28)" stroke="#2e8b57" stroke-width="2.5"/>`;
+  dataPts.forEach(p => {
+    const [px, py] = p.split(',');
+    svgHtml += `<circle cx="${px}" cy="${py}" r="4" fill="#34d399"/>`;
+  });
+
+  document.getElementById('radar-svg').innerHTML = svgHtml;
+}
+
+// 12. SCHOOL / CLASS ANALYTICS TRACKER
+function setAnalyticsClass(cls, btn) {
+  analyticsClassFilter = cls;
+  btn.parentElement.querySelectorAll('.class-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderAnalytics();
+}
+
+function renderAnalytics() {
+  const list = analyticsClassFilter === 'ALL'
+    ? students
+    : students.filter(s => s.grade === analyticsClassFilter);
+
+  const total = list.length;
+  document.getElementById('an-total').innerText = `${total} оқушы`;
+
+  if (total === 0) return;
+
+  let totalModsDone = 0;
+  const mbtiCounts = {};
+  const domainCounts = {};
+  const talentCounts = {};
+
+  list.forEach(s => {
+    const done = (s.modules || []).filter(m => m.done).length;
+    totalModsDone += done;
+
+    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    mbtiCounts[code] = (mbtiCounts[code] || 0) + 1;
+
+    const dom = s.gallupDomain || "Белгісіз";
+    domainCounts[dom] = (domainCounts[dom] || 0) + 1;
+
+    (s.gallupTop5 || []).forEach(t => {
+      talentCounts[t] = (talentCounts[t] || 0) + 1;
+    });
+  });
+
+  const avgTrainPct = Math.round((totalModsDone / (total * 8)) * 100);
+  document.getElementById('an-train-avg').innerText = `${avgTrainPct}%`;
+
+  const sortedMbti = Object.entries(mbtiCounts).sort((a, b) => b[1] - a[1]);
+  document.getElementById('an-top-mbti').innerText = sortedMbti[0] ? `${sortedMbti[0][0]} (${sortedMbti[0][1]})` : "—";
+
+  const sortedDomain = Object.entries(domainCounts).sort((a, b) => b[1] - a[1]);
+  document.getElementById('an-top-gallup').innerText = sortedDomain[0] ? sortedDomain[0][0].split('(')[0].trim() : "—";
+
+  document.getElementById('mbti-tracker-bars').innerHTML = sortedMbti.map(([code, cnt]) => {
+    const pct = Math.round((cnt / total) * 100);
+    const role = mbtiProfiles[code]?.role || "";
+    return `
+      <div style="margin-bottom:0.75rem;">
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600;">
+          <span><strong style="color:var(--purple);">${code}</strong> — ${role}</span>
+          <span>${cnt} оқушы (${pct}%)</span>
+        </div>
+        <div style="background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden; margin-top:3px;">
+          <div style="background:var(--purple); width:${pct}%; height:100%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const domainHtml = sortedDomain.map(([dom, cnt]) => {
+    const pct = Math.round((cnt / total) * 100);
+    return `
+      <div style="margin-bottom:0.65rem;">
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600;">
+          <span>${dom.split('(')[0].trim()}</span>
+          <span>${cnt} оқушы (${pct}%)</span>
+        </div>
+        <div style="background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden; margin-top:3px;">
+          <div style="background:var(--accent); width:${pct}%; height:100%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const topTalentsHtml = Object.entries(talentCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([t, cnt]) => `<span class="badge badge-teal" style="margin:0.2rem;">${t.split('(')[0].trim()}: ${cnt}</span>`)
+    .join('');
+
+  document.getElementById('gallup-tracker-bars').innerHTML = `
+    ${domainHtml}
+    <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+      <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:0.4rem;">Ең жиі кездесетін жеке таланттар:</div>
+      <div>${topTalentsHtml || 'Деректер жоқ'}</div>
+    </div>
+  `;
+
+  let boys = 0, girls = 0;
+  let highCnt = 0, midCnt = 0, lowCnt = 0;
+  const riasecCounts = {};
+
+  list.forEach(s => {
+    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    if (g === "Қыз") girls++; else boys++;
+
+    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    if (avgNum >= 7.5) highCnt++;
+    else if (avgNum >= 5.5) midCnt++;
+    else lowCnt++;
+
+    const rKey = s.type.split('(')[0].trim();
+    riasecCounts[rKey] = (riasecCounts[rKey] || 0) + 1;
+  });
+
+  document.getElementById('an-gender-badge').innerText = `Ұл: ${boys} (${Math.round(boys/total*100)}%) • Қыз: ${girls} (${Math.round(girls/total*100)}%)`;
+
+  const riasecHtml = Object.entries(riasecCounts)
+    .sort((a,b) => b[1] - a[1])
+    .map(([k, v]) => `<div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:0.25rem;"><span>${k}</span><strong>${v} (${Math.round(v/total*100)}%)</strong></div>`)
+    .join('');
+
+  document.getElementById('svod-summary-panel').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label" style="margin-bottom:0.4rem;">Кәсіби өзін-өзі анықтау деңгейі</div>
+      <div style="font-size:0.84rem; color:#065f46; margin-bottom:0.25rem;">🟢 Жоғары (7.5–10): <strong>${highCnt} оқушы (${Math.round(highCnt/total*100)}%)</strong></div>
+      <div style="font-size:0.84rem; color:#92400e; margin-bottom:0.25rem;">🟡 Орташа (5.5–7.4): <strong>${midCnt} оқушы (${Math.round(midCnt/total*100)}%)</strong></div>
+      <div style="font-size:0.84rem; color:#991b1b;">🔴 Төмен (&lt;5.5): <strong>${lowCnt} оқушы (${Math.round(lowCnt/total*100)}%)</strong></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label" style="margin-bottom:0.4rem;">Холланд (RIASEC) үлестірімі</div>
+      ${riasecHtml}
+    </div>
+    <div class="stat-box">
+      <div class="stat-label" style="margin-bottom:0.4rem;">Гендерлік құрам</div>
+      <div style="font-size:0.86rem; margin-bottom:0.35rem;">👦 Ұл балалар: <strong>${boys} оқушы (${Math.round(boys/total*100)}%)</strong></div>
+      <div style="font-size:0.86rem;">👧 Қыз балалар: <strong>${girls} оқушы (${Math.round(girls/total*100)}%)</strong></div>
+    </div>
+  `;
+
+  document.getElementById('summary-table-body').innerHTML = list.map((s, idx) => {
+    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const done = (s.modules || []).filter(m => m.done).length;
+    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const avg = avgNum.toFixed(1);
+    const lvlBadge = avgNum >= 7.5
+      ? '<span class="badge badge-green">Жоғары</span>'
+      : (avgNum >= 5.5 ? '<span class="badge badge-amber">Орташа</span>' : '<span class="badge badge-red">Төмен</span>');
+    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    const talentsShort = (s.gallupTop5 || []).map(x => x.split('(')[0].trim()).join(', ');
+    return `
+      <tr style="cursor:pointer;" onclick="selectStudent(${s.id}); switchTab('card', document.getElementById('nav-btn-card'));">
+        <td>${idx + 1}</td>
+        <td><strong>${s.name}</strong></td>
+        <td>${g}</td>
+        <td>${s.grade}</td>
+        <td>${s.type.split('(')[0]}</td>
+        <td><span class="badge badge-purple">${code}</span></td>
+        <td>
+          <div style="font-weight:600; font-size:0.82rem; color:var(--accent);">${s.gallupDomain.split('(')[0]}</div>
+          <div style="font-size:0.77rem; color:var(--muted);">${talentsShort}</div>
+        </td>
+        <td><strong>${done} / 8</strong> (${Math.round(done/8*100)}%)</td>
+        <td><strong>${avg}</strong> / 10 ${lvlBadge}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function exportSvodExcel() {
+  const list = analyticsClassFilter === 'ALL'
+    ? students
+    : students.filter(s => s.grade === analyticsClassFilter);
+  if (!list.length) return;
+
+  const headers = [
+    "№", "Оқушының Т.А.Ә.", "Логин", "Жынысы", "Сыныбы", "Холланд (RIASEC)",
+    "Бейіндік пәндер", "Болашақ мамандық", "MBTI", "Gallup Домен", "Gallup Топ-5 талант",
+    "Таным", "Мотивация", "Эмоция", "Коммуникация", "Soft Skills", "Дербестік",
+    "Орташа балл", "Өзін-өзі анықтау деңгейі", "Меңгерілген тренинг (8-ден)", "Тренинг %"
+  ];
+
+  const rows = list.map((s, idx) => {
+    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const done = (s.modules || []).filter(m => m.done).length;
+    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const lvl = avgNum >= 7.5 ? "Жоғары" : (avgNum >= 5.5 ? "Орташа" : "Төмен");
+    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    return [
+      idx + 1, s.name, s.login, g, s.grade, s.type,
+      s.subjects, s.professions, code, s.gallupDomain, (s.gallupTop5 || []).join("; "),
+      s.scores.cog, s.scores.mot, s.scores.emo, s.scores.soc, s.scores.org, s.scores.dec,
+      avgNum.toFixed(1), lvl, `${done}/8`, `${Math.round(done/8*100)}%`
+    ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";");
+  });
+
+  const csvContent = "\uFEFF" + headers.join(";") + "\n" + rows.join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  const label = analyticsClassFilter === 'ALL' ? '9_synyptar_barlygy' : analyticsClassFilter.replace(/[^a-zA-Z0-9а-яА-ЯәіңғүұқөһӘІҢҒҮҰҚӨҺ]/g, '_');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Svod_Monitoring_${label}.csv`;
+  a.click();
+}
+
+function exportSvodDoc() {
+  const list = analyticsClassFilter === 'ALL'
+    ? students
+    : students.filter(s => s.grade === analyticsClassFilter);
+  const total = list.length;
+  if (!total) return;
+
+  let boys = 0, girls = 0, highCnt = 0, midCnt = 0, lowCnt = 0, totalModsDone = 0;
+  const riasecCounts = {}, mbtiCounts = {}, domainCounts = {};
+
+  list.forEach(s => {
+    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    if (g === "Қыз") girls++; else boys++;
+    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    if (avgNum >= 7.5) highCnt++; else if (avgNum >= 5.5) midCnt++; else lowCnt++;
+    totalModsDone += (s.modules || []).filter(m => m.done).length;
+    const rKey = s.type;
+    riasecCounts[rKey] = (riasecCounts[rKey] || 0) + 1;
+    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    mbtiCounts[code] = (mbtiCounts[code] || 0) + 1;
+    domainCounts[s.gallupDomain] = (domainCounts[s.gallupDomain] || 0) + 1;
+  });
+
+  const titleText = analyticsClassFilter === 'ALL' ? 'Барлық 9-сыныптар (9 «А», «Б», «С»)' : `${analyticsClassFilter} сыныбы`;
+  const tableRows = list.map((s, idx) => {
+    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const done = (s.modules || []).filter(m => m.done).length;
+    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const lvl = avgNum >= 7.5 ? "Жоғары" : (avgNum >= 5.5 ? "Орташа" : "Төмен");
+    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td>${s.name}</td>
+      <td>${g}</td>
+      <td>${s.grade}</td>
+      <td>${s.type.split('(')[0]}</td>
+      <td>${code}</td>
+      <td>${s.gallupDomain.split('(')[0]}: ${(s.gallupTop5 || []).map(x=>x.split('(')[0].trim()).join(', ')}</td>
+      <td>${done}/8 (${Math.round(done/8*100)}%)</td>
+      <td>${avgNum.toFixed(1)} (${lvl})</td>
+    </tr>`;
+  }).join('');
+
+  const docHtml = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>Свод-анализ</title>
+    <style>
+      body { font-family: 'Times New Roman', serif; font-size: 11pt; }
+      h2 { text-align: center; color: #1e293b; }
+      h3 { color: #2e8b57; margin-top: 14pt; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8pt; font-size: 9.5pt; }
+      th, td { border: 1px solid #64748b; padding: 4pt 6pt; text-align: left; }
+      th { background-color: #f1f5f9; }
+    </style></head><body>
+    <h2>КӘСІБИ БАҒДАРЛАУ МОНИТОРИНГІ БОЙЫНША ЖИЫНТЫҚ СВОД-ТАЛДАУ</h2>
+    <p><strong>Қамтылған контингент:</strong> ${titleText} — барлығы <strong>${total}</strong> оқушы (Ұл: ${boys}, Қыз: ${girls}).</p>
+    <h3>1. Кәсіби өзін-өзі анықтау деңгейінің көрсеткіштері</h3>
+    <ul>
+      <li>Жоғары деңгей (7.5 – 10 балл): <strong>${highCnt} оқушы (${Math.round(highCnt/total*100)}%)</strong></li>
+      <li>Орташа деңгей (5.5 – 7.4 балл): <strong>${midCnt} оқушы (${Math.round(midCnt/total*100)}%)</strong></li>
+      <li>Төмен деңгей (&lt;5.5 балл): <strong>${lowCnt} оқушы (${Math.round(lowCnt/total*100)}%)</strong></li>
+      <li>8 модульдік тренингті орташа меңгеру көрсеткіші: <strong>${Math.round((totalModsDone/(total*8))*100)}%</strong></li>
+    </ul>
+    <h3>2. Холландтың RIASEC кәсіби бағыттары бойынша үлестірім</h3>
+    <ul>${Object.entries(riasecCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${k}: <strong>${v} оқушы (${Math.round(v/total*100)}%)</strong></li>`).join('')}</ul>
+    <h3>3. Оқушылардың жиынтық ведомосі</h3>
+    <table>
+      <thead><tr><th>№</th><th>Т.А.Ә.</th><th>Жынысы</th><th>Сынып</th><th>RIASEC</th><th>MBTI</th><th>Gallup таланттары</th><th>Тренинг</th><th>Орташа балл</th></tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    </body></html>
+  `;
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+  const a = document.createElement('a');
+  const label = analyticsClassFilter === 'ALL' ? '9_synyptar_barlygy' : analyticsClassFilter.replace(/[^a-zA-Z0-9а-яА-ЯәіңғүұқөһӘІҢҒҮҰҚӨҺ]/g, '_');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Svod_Analiz_${label}.doc`;
+  a.click();
+}
+
+// 13. TABS & JSON EXPORT/IMPORT
+function switchTab(tabId, btn) {
+  const isAdmin = currentSession && currentSession.role === 'admin';
+  if (!isAdmin && (tabId === 'analytics' || tabId === 'accounts' || tabId === 'feedbacks')) return;
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tabId}`).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tabId === 'analytics') renderAnalytics();
+  if (tabId === 'accounts') renderAccountsTable();
+  if (tabId === 'feedbacks') updateAdminFeedbackViews();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kasibi_bagdar_9abc_karta.json';
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (Array.isArray(data) && data.length > 0) {
+        data.forEach((s, i) => {
+          if (!s.login) s.login = `student${pad3(i + 1)}`;
+          if (!s.password) s.password = s.login;
+          if (!Array.isArray(s.feedbacks)) s.feedbacks = [];
+          s.subjects = normalizeSubjectPair(s.subjects);
+        });
+        students = data;
+        saveToStorage();
+        selectStudent(students[0].id);
+        renderAnalytics();
+        renderAccountsTable();
+        updateAdminFeedbackViews();
+        alert("Деректер сәтті жүктелді!");
+      }
+    } catch { alert("Файл форматы қате."); }
+  };
+  reader.readAsText(file);
+}
+
+// AUTO-EXPAND TEXTAREAS FOR PRINT SO NO WORDS ARE CUT OFF
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('textarea').forEach(ta => {
+    ta.style.height = 'auto';
+    ta.style.height = (ta.scrollHeight + 4) + 'px';
+  });
+});
+
+// INIT
+populateElectiveSubjectsDropdown();
+renderTrainings();
+applyAuthUI();
+</script>
+</body>
+</html>
