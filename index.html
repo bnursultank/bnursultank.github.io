@@ -103,6 +103,7 @@
     margin-top: 0.35rem;
   }
   .login-submit:hover { background: #246f45; }
+  .login-submit:disabled { opacity: 0.65; cursor: not-allowed; }
 
   #app-shell { display: none; }
 
@@ -129,10 +130,20 @@
     align-items: center;
     gap: 0.4rem;
   }
+  .sync-pill {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
   .btn {
     padding: 0.55rem 1rem; border: none; border-radius: 0.5rem; font-size: 0.86rem; font-weight: 600;
     cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.4rem;
   }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-light { background: rgba(255,255,255,0.65); color: #0f172a; border: 1px solid rgba(15,23,42,0.15); }
   .btn-light:hover { background: rgba(255,255,255,0.9); }
   .btn-primary { background: #34d399; color: #064e3b; }
@@ -294,6 +305,14 @@
     margin-bottom: 0.3rem;
   }
 
+  .provision-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 0.65rem;
+    padding: 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+
   /* Print styles */
   @page {
     size: A4 portrait;
@@ -404,7 +423,7 @@
     <form id="login-form" onsubmit="handleLogin(event)">
       <div class="form-group">
         <label for="login-username">Логин</label>
-        <input type="text" id="login-username" placeholder="Логинді енгізіңіз" autocomplete="username" required>
+        <input type="text" id="login-username" placeholder="Мысалы: student001 немесе admin" autocomplete="username" required>
       </div>
       <div class="form-group">
         <label for="login-password">Пароль</label>
@@ -413,7 +432,7 @@
           <button type="button" class="pass-toggle" onclick="togglePasswordVisibility()" title="Көрсету / Жасыру">👁️</button>
         </div>
       </div>
-      <button type="submit" class="btn login-submit">🔐 Кіру</button>
+      <button type="submit" id="login-btn" class="btn login-submit">🔐 Кіру</button>
     </form>
   </div>
 </div>
@@ -427,11 +446,9 @@
         <p id="header-subtitle">Оқушылардың тұлғалық картасы</p>
       </div>
       <div class="header-actions no-print">
+        <span class="sync-pill" id="cloud-sync-status">☁️ Firebase қосулы</span>
         <span class="user-pill" id="current-user-pill">👤 Пайдаланушы</span>
         <button class="btn btn-light admin-only" onclick="exportJSON()">📥 JSON Сақтау</button>
-        <label class="btn btn-light admin-only" style="margin:0; cursor:pointer;">
-          📤 JSON Жүктеу <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;">
-        </label>
         <button class="btn btn-accent" onclick="window.print()">🖨️ Картаны басып шығару / PDF</button>
         <button class="btn btn-danger" onclick="logoutUser()">🚪 Шығу</button>
       </div>
@@ -445,7 +462,7 @@
       <button class="tab-btn" id="nav-btn-trainings" data-tab="trainings" onclick="switchTab('trainings', this)">3. Профориентациялық тренингтер (8 модуль)</button>
       <button class="tab-btn" id="nav-btn-program" data-tab="program" onclick="switchTab('program', this)">4. Бағдарлама паспорты және қосымша форматтар</button>
       <button class="tab-btn admin-only" id="nav-btn-feedbacks" data-tab="feedbacks" onclick="switchTab('feedbacks', this)">5. Оқушылардың кері байланысы (<span id="nav-fb-count">0</span>)</button>
-      <button class="tab-btn admin-only" id="nav-btn-accounts" data-tab="accounts" onclick="switchTab('accounts', this)">6. Логин және парольдер тізімі</button>
+      <button class="tab-btn admin-only" id="nav-btn-accounts" data-tab="accounts" onclick="switchTab('accounts', this)">6. Аккаунттарды басқару (Firebase)</button>
     </div>
   </nav>
 
@@ -457,14 +474,13 @@
         <div class="student-sidebar no-print admin-only" id="student-sidebar-wrap">
           <div class="card" style="padding:1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
-              <strong style="color:var(--primary);">Оқушылар (<span id="total-count">60</span>)</strong>
-              <button class="btn btn-primary" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="addNewStudent()">+ Оқушы</button>
+              <strong style="color:var(--primary);">Оқушылар (<span id="total-count">0</span>)</strong>
             </div>
             <div class="class-pills">
-              <button class="class-pill active" onclick="setClassFilter('ALL', this)">Барлығы (60)</button>
-              <button class="class-pill" onclick="setClassFilter('9 «А»', this)">9 «А» (20)</button>
-              <button class="class-pill" onclick="setClassFilter('9 «Б»', this)">9 «Б» (20)</button>
-              <button class="class-pill" onclick="setClassFilter('9 «С»', this)">9 «С» (20)</button>
+              <button class="class-pill active" onclick="setClassFilter('ALL', this)">Барлығы</button>
+              <button class="class-pill" onclick="setClassFilter('9 «А»', this)">9 «А»</button>
+              <button class="class-pill" onclick="setClassFilter('9 «Б»', this)">9 «Б»</button>
+              <button class="class-pill" onclick="setClassFilter('9 «С»', this)">9 «С»</button>
             </div>
             <input type="text" id="search-student" placeholder="Аты-жөні, логин, MBTI..." oninput="renderStudentList()" style="margin-bottom:0.65rem;">
             <div id="student-list-container" style="max-height: 760px; overflow-y: auto; padding-right: 2px;"></div>
@@ -484,8 +500,7 @@
                 <div style="font-size:0.8rem; color:var(--muted);">Психологиялық-педагогикалық сүйемелдеудің жеке құжаты <span id="card-login-tag" class="badge badge-blue" style="margin-left:0.4rem;"></span></div>
               </div>
               <div class="no-print" style="display:flex; gap:0.5rem;">
-                <button class="btn btn-accent" onclick="saveCurrentStudent()">💾 Өзгерістерді сақтау</button>
-                <button class="btn btn-danger admin-only" onclick="deleteCurrentStudent()">🗑️ Жою</button>
+                <button class="btn btn-accent" id="save-card-btn" onclick="saveCurrentStudent()">💾 Бұлтқа сақтау</button>
               </div>
             </div>
 
@@ -681,7 +696,7 @@
               </div>
             </div>
 
-            <!-- Section F: Student Feedback (Last Section at the bottom) -->
+            <!-- Section F: Student Feedback -->
             <div class="feedback-panel" id="student-feedback-section">
               <div class="sub-panel-title" style="margin-bottom:0.5rem;">
                 <span>💬 Оқушының кері байланысы (Психологқа / Әкімшіге хабарлама)</span>
@@ -695,7 +710,7 @@
                 <textarea id="student-fb-input" rows="3" placeholder="Өз ойыңызды, сұрағыңызды немесе кері байланысыңызды осында жазыңыз..."></textarea>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem; flex-wrap:wrap; gap:0.5rem;">
                   <span id="fb-sent-status" style="font-size:0.82rem; font-weight:600; color:var(--primary);"></span>
-                  <button type="button" class="btn btn-primary" onclick="sendStudentFeedback()">📨 Жазып жіберу (Әкімшіге жолдау)</button>
+                  <button type="button" class="btn btn-primary" id="send-fb-btn" onclick="sendStudentFeedback()">📨 Жазып жіберу (Әкімшіге жолдау)</button>
                 </div>
               </div>
 
@@ -710,7 +725,7 @@
     <section id="tab-analytics" class="section">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
         <div class="class-pills" style="margin:0;">
-          <button class="class-pill active" onclick="setAnalyticsClass('ALL', this)">Барлық 9-сыныптар (60)</button>
+          <button class="class-pill active" onclick="setAnalyticsClass('ALL', this)">Барлық 9-сыныптар</button>
           <button class="class-pill" onclick="setAnalyticsClass('9 «А»', this)">9 «А» сынып</button>
           <button class="class-pill" onclick="setAnalyticsClass('9 «Б»', this)">9 «Б» сынып</button>
           <button class="class-pill" onclick="setAnalyticsClass('9 «С»', this)">9 «С» сынып</button>
@@ -919,23 +934,37 @@
       </div>
     </section>
 
-    <!-- TAB 6: ACCOUNTS CREDENTIALS LIST (ADMIN ONLY) -->
+    <!-- TAB 6: FIREBASE ACCOUNTS & PROVISIONING (ADMIN ONLY) -->
     <section id="tab-accounts" class="section">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🔐 Пайдаланушылардың логин және парольдері (Әкімші және 60 оқушы)</span>
-          <span class="badge badge-amber">Тек әкімшіге қолжетімді</span>
+          <div>
+            <span class="card-title">🔐 Firebase аккаунттары және бұлттық базаны бастапқы толтыру</span>
+            <div style="font-size:0.8rem; color:var(--muted);">Қауіпсіздік мақсатында парольдер сайт кодында сақталмайды — олар тек Firebase серверінде шифрланған күйде тұрады</div>
+          </div>
+          <span class="badge badge-green">Қорғалған режим</span>
         </div>
+
+        <div class="provision-box">
+          <div style="font-weight:700; color:#92400e; margin-bottom:0.4rem;">⚡ 60 оқушыны (9 «А», 9 «Б», 9 «С») Firebase жүйесіне автоматты тіркеу</div>
+          <p style="font-size:0.86rem; color:#78350f; margin-bottom:0.8rem;">
+            Төмендегі батырманы бір рет басқанда 60 оқушыға бірегей логиндер (<code>student001</code> – <code>student060</code>) мен кездейсоқ қауіпсіз парольдер жасалып, Firebase Authentication және Firestore базасына жүктеледі. Процесс аяқталғанда парольдер тізімі <strong>Excel/CSV</strong> файлы түрінде компьютеріңізге жүктеледі (оны тек психолог сақтайды).
+          </p>
+          <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-provision-all" onclick="provisionAll60Students()">🚀 60 оқушыны Firebase-ке жаппай жүктеу</button>
+            <span id="provision-status" style="font-size:0.85rem; font-weight:700; color:#065f46;"></span>
+          </div>
+        </div>
+
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>№</th>
-                <th>Рөлі</th>
                 <th>Сыныбы</th>
                 <th>Т.А.Ә.</th>
                 <th>Логин</th>
-                <th>Пароль</th>
+                <th>Firebase күйі</th>
               </tr>
             </thead>
             <tbody id="accounts-table-body"></tbody>
@@ -946,8 +975,56 @@
   </main>
 </div>
 
-<script>
-// 1. REFERENCE DATA: ELECTIVE SUBJECTS & EDUCATIONAL PROGRAM GROUPS (FROM OFFICIAL PDF)
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+  addDoc,
+  query,
+  orderBy,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDMGEhznCk-u5A4NZUNQfzWl4boMvurlC4",
+  authDomain: "college-counselor-site.firebaseapp.com",
+  projectId: "college-counselor-site",
+  storageBucket: "college-counselor-site.firebasestorage.app",
+  messagingSenderId: "792011038278",
+  appId: "1:792011038278:web:c14962a52fec5e0447f447",
+  measurementId: "G-5EZESHG2M1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Secondary app instance so creating 60 student accounts doesn't log out the Admin
+const secondaryApp = initializeApp(firebaseConfig, "ProvisioningWorker");
+const secondaryAuth = getAuth(secondaryApp);
+
+const ADMIN_EMAIL = "admin@proforient.local";
+const DOMAIN_SUFFIX = "@proforient.local";
+
+function toTechEmail(loginInput) {
+  const clean = loginInput.trim().toLowerCase();
+  return clean.includes("@") ? clean : `${clean}${DOMAIN_SUFFIX}`;
+}
+
+// 1. REFERENCE DATA: ELECTIVE SUBJECTS & EDUCATIONAL PROGRAM GROUPS
 const electiveProgramsMap = {
   "Биология – География": [
     "В001 Педагогика және психология",
@@ -1121,7 +1198,6 @@ const electiveProgramsMap = {
   ]
 };
 
-// Normalize legacy subject strings to exact keys in electiveProgramsMap
 function normalizeSubjectPair(subj) {
   if (!subj) return "";
   if (electiveProgramsMap[subj]) return subj;
@@ -1141,7 +1217,7 @@ function populateElectiveSubjectsDropdown() {
     pairs.map(p => `<option value="${p}">${p} (${electiveProgramsMap[p].length} БББ тобы)</option>`).join('');
 }
 
-function onElectiveSubjectsChange(preserveCurrentValue = false) {
+window.onElectiveSubjectsChange = function(preserveCurrentValue = false) {
   const pair = document.getElementById('st-subjects').value;
   const hintEl = document.getElementById('elective-programs-hint');
   const profSel = document.getElementById('st-professions');
@@ -1172,7 +1248,7 @@ function onElectiveSubjectsChange(preserveCurrentValue = false) {
     }
     hintEl.innerHTML = '';
   }
-}
+};
 
 // 2. REFERENCE DATA (MBTI & GALLUP & TRAININGS)
 const mbtiProfiles = {
@@ -1218,65 +1294,17 @@ const gallupTalents = [
 ];
 
 const trainings = [
-  {
-    short: "1. «Мен және менің болашағым»",
-    title: "Модуль 1. «Мен және менің болашағым»",
-    goal: "Топ құру, өзін тану.",
-    exercises: "Танысу ойындары, «Менің өмір сызығым», «Он жылдан кейін».",
-    outcome: "Өз мақсатын сезіну."
-  },
-  {
-    short: "2. «Мен кіммін: күшті жақтарым»",
-    title: "Модуль 2. «Мен кіммін: күшті жақтарым»",
-    goal: "Қабілет пен қасиеттерді анықтау.",
-    exercises: "«Жетістіктер картасы», «Айна» (құрдастардан кері байланыс).",
-    outcome: "Күшті жақтар тізімі."
-  },
-  {
-    short: "3. «Менің қызығушылықтарым мен құндылықтарым»",
-    title: "Модуль 3. «Менің қызығушылықтарым мен құндылықтарым»",
-    goal: "Кәсіби қызығушылық пен құндылықты саналау.",
-    exercises: "Голланд типтері бойынша рөлдік ойын, құндылықтарды рейтингтеу.",
-    outcome: "Басым қызығушылықтар."
-  },
-  {
-    short: "4. «Эмоцияларымды түсінемін»",
-    title: "Модуль 4. «Эмоцияларымды түсінемін»",
-    goal: "Эмоционалдық интеллектінің 1-ші деңгейі: тану және атау.",
-    exercises: "«Эмоция күнделігі», эмоциялар дөңгелегі, мимика жаттығулары.",
-    outcome: "Эмоцияны сөзбен білдіру."
-  },
-  {
-    short: "5. «Стресс пен мазасыздықты басқару»",
-    title: "Модуль 5. «Стресс пен мазасыздықты басқару»",
-    goal: "Емтихан мен таңдау алдындағы мазасыздықпен жұмыс.",
-    exercises: "Тыныс алу, релаксация, «Уайымдар жәшігі», когнитивті қайта бағалау.",
-    outcome: "3–4 өзін-өзі реттеу тәсілі."
-  },
-  {
-    short: "6. «Мамандықтар әлемі»",
-    title: "Модуль 6. «Мамандықтар әлемі»",
-    goal: "Еңбек нарығымен танысу.",
-    exercises: "Мамандық «паспорты», «Атлас жаңа кәсіптер», кәсіп иелерімен кездесу.",
-    outcome: "Таңдау үшін ақпараттық база."
-  },
-  {
-    short: "7. «Шешім қабылдау және қысыммен күресу»",
-    title: "Модуль 7. «Шешім қабылдау және қысыммен күресу»",
-    goal: "Таңдау дағдысы, ата-ана/құрдас қысымына тұрақтылық.",
-    exercises: "«Таразы» әдісі, рөлдік ойын «Ата-анамен әңгіме», ассертивтілік.",
-    outcome: "Негізделген шешім алгоритмі."
-  },
-  {
-    short: "8. «Менің жеке жоспарым»",
-    title: "Модуль 8. «Менің жеке жоспарым»",
-    goal: "Даму траекториясын құру.",
-    exercises: "SMART-мақсат, «А жоспар / Б жоспар», тұлғалық картаны қорытындылау.",
-    outcome: "Жеке кәсіби жоспар."
-  }
+  { short: "1. «Мен және менің болашағым»", title: "Модуль 1. «Мен және менің болашағым»", goal: "Топ құру, өзін тану.", exercises: "Танысу ойындары, «Менің өмір сызығым», «Он жылдан кейін».", outcome: "Өз мақсатын сезіну." },
+  { short: "2. «Мен кіммін: күшті жақтарым»", title: "Модуль 2. «Мен кіммін: күшті жақтарым»", goal: "Қабілет пен қасиеттерді анықтау.", exercises: "«Жетістіктер картасы», «Айна» (құрдастардан кері байланыс).", outcome: "Күшті жақтар тізімі." },
+  { short: "3. «Менің қызығушылықтарым мен құндылықтарым»", title: "Модуль 3. «Менің қызығушылықтарым мен құндылықтарым»", goal: "Кәсіби қызығушылық пен құндылықты саналау.", exercises: "Голланд типтері бойынша рөлдік ойын, құндылықтарды рейтингтеу.", outcome: "Басым қызығушылықтар." },
+  { short: "4. «Эмоцияларымды түсінемін»", title: "Модуль 4. «Эмоцияларымды түсінемін»", goal: "Эмоционалдық интеллектінің 1-ші деңгейі: тану және атау.", exercises: "«Эмоция күнделігі», эмоциялар дөңгелегі, мимика жаттығулары.", outcome: "Эмоцияны сөзбен білдіру." },
+  { short: "5. «Стресс пен мазасыздықты басқару»", title: "Модуль 5. «Стресс пен мазасыздықты басқару»", goal: "Емтихан мен таңдау алдындағы мазасыздықпен жұмыс.", exercises: "Тыныс алу, релаксация, «Уайымдар жәшігі», когнитивті қайта бағалау.", outcome: "3–4 өзін-өзі реттеу тәсілі." },
+  { short: "6. «Мамандықтар әлемі»", title: "Модуль 6. «Мамандықтар әлемі»", goal: "Еңбек нарығымен танысу.", exercises: "Мамандық «паспорты», «Атлас жаңа кәсіптер», кәсіп иелерімен кездесу.", outcome: "Таңдау үшін ақпараттық база." },
+  { short: "7. «Шешім қабылдау және қысыммен күресу»", title: "Модуль 7. «Шешім қабылдау және қысыммен күресу»", goal: "Таңдау дағдысы, ата-ана/құрдас қысымына тұрақтылық.", exercises: "«Таразы» әдісі, рөлдік ойын «Ата-анамен әңгіме», ассертивтілік.", outcome: "Негізделген шешім алгоритмі." },
+  { short: "8. «Менің жеке жоспарым»", title: "Модуль 8. «Менің жеке жоспарым»", goal: "Даму траекториясын құру.", exercises: "SMART-мақсат, «А жоспар / Б жоспар», тұлғалық картаны қорытындылау.", outcome: "Жеке кәсіби жоспар." }
 ];
 
-// 3. 60 STUDENTS (9 «А»: student001-020, 9 «Б»: student021-040, 9 «С»: student041-060)
+// 3. ROSTER SEED DATA (USED ONLY BY ADMIN PROVISIONING BUTTON)
 const rawRosters = {
   "9 «А»": [
     "Абдрахманов Нурсултан Ерланович", "Абилова Дана Ержановна", "Ахметова Айгерим Нурлановна", "Аманжолов Темирлан Аскарович",
@@ -1317,7 +1345,7 @@ const archetypes = [
   {
     type: "S — Әлеуметтік бағыт (Social)",
     subjects: "Биология – Химия",
-    professions: "В086 Жалпы медицина",
+    professions: "ВМ086 Медицина",
     mbti: { ei: "E", sn: "N", tf: "F", jp: "J" },
     gallupDomain: "Қарым-қатынас құру (Relationship Building)",
     gallupTop5: ["Эмпатия (Empathy)", "Дамытушы (Developer)", "Үйлесімділік (Harmony)", "Коммуникация (Communication)", "Жауапкершілік (Responsibility)"],
@@ -1329,7 +1357,7 @@ const archetypes = [
   {
     type: "R — Реалистік бағыт (Realistic)",
     subjects: "Физика – Математика",
-    professions: "В010 Физика мұғалімдерін даярлау / Инженерия",
+    professions: "В010 Физика мұғалімдерін даярлау",
     mbti: { ei: "I", sn: "S", tf: "T", jp: "P" },
     gallupDomain: "Орындаушылық (Executing)",
     gallupTop5: ["Қалпына келтіруші (Restorative)", "Жетістікке жетуші (Achiever)", "Тәртіптілік (Discipline)", "Зейін қою (Focus)", "Аналитик (Analytical)"],
@@ -1353,7 +1381,7 @@ const archetypes = [
   {
     type: "A — Артистік бағыт (Artistic)",
     subjects: "Шығармашылық емтихан",
-    professions: "В031 Сән, дизайн / UX-UI Дизайн",
+    professions: "В031 Сән, дизайн",
     mbti: { ei: "E", sn: "N", tf: "F", jp: "P" },
     gallupDomain: "Стратегиялық ойлау (Strategic Thinking)",
     gallupTop5: ["Идеяшыл (Ideation)", "Болашаққа бағдар (Futuristic)", "Эмпатия (Empathy)", "Позитив (Positivity)", "Коммуникация (Communication)"],
@@ -1376,141 +1404,85 @@ const archetypes = [
   }
 ];
 
-function pad3(n) {
-  return String(n).padStart(3, '0');
+function pad3(n) { return String(n).padStart(3, '0'); }
+function generateSafePassword() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let res = "Kz";
+  for (let i = 0; i < 6; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+  return res;
 }
 
-function buildInitialStudents() {
-  const list = [];
-  let idCounter = 1;
-  Object.entries(rawRosters).forEach(([gradeName, names]) => {
-    names.forEach((fullName, idx) => {
-      const arch = archetypes[(idCounter + idx) % archetypes.length];
-      const mods = trainings.map((t, mIdx) => ({
-        done: mIdx < arch.doneCount,
-        score: mIdx < arch.doneCount ? (mIdx % 2 === 0 ? 5 : 4) : "",
-        note: mIdx < arch.doneCount ? t.outcome : ""
-      }));
-      const isFemale = /(овна|евна|қызы)$/i.test(fullName.trim());
-      const loginCode = `student${pad3(idCounter)}`;
-      list.push({
-        id: idCounter++,
-        login: loginCode,
-        password: loginCode,
-        name: fullName,
-        gender: isFemale ? "Қыз" : "Ұл",
-        grade: gradeName,
-        type: arch.type,
-        subjects: arch.subjects,
-        professions: arch.professions,
-        mbti: { ...arch.mbti },
-        gallupDomain: arch.gallupDomain,
-        gallupTop5: [...arch.gallupTop5],
-        scores: { ...arch.scores },
-        modules: mods,
-        conclusion: arch.conclusion,
-        recommendations: arch.recommendations,
-        feedbacks: []
-      });
-    });
-  });
-  return list;
-}
-
-const STORAGE_KEY = 'proforient_students_9abc_v7_auth';
-const SESSION_KEY = 'proforient_auth_session_v7';
-
-let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || buildInitialStudents();
-students.forEach((s, i) => {
-  if (!s.login) s.login = `student${pad3(i + 1)}`;
-  if (!s.password) s.password = s.login;
-  if (!Array.isArray(s.feedbacks)) s.feedbacks = [];
-  s.subjects = normalizeSubjectPair(s.subjects);
-});
-
-let currentSession = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
-let currentId = students[0]?.id || null;
+let students = [];
+let feedbacks = [];
+let currentRole = null; // 'admin' | 'student'
+let currentUid = null;
+let currentId = null; // Firestore doc ID (student UID)
 let selectedGallup = [];
 let classFilter = 'ALL';
 let analyticsClassFilter = 'ALL';
+let unsubStudents = null;
+let unsubFeedbacks = null;
 
-function saveToStorage() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
-}
-
-// 4. AUTHENTICATION & ROLE ACCESS CONTROL (1-2-3 sequential tab numbering for students!)
-function togglePasswordVisibility() {
+// 4. FIREBASE AUTHENTICATION HANDLERS
+window.togglePasswordVisibility = function() {
   const inp = document.getElementById('login-password');
   inp.type = inp.type === 'password' ? 'text' : 'password';
-}
+};
 
-function handleLogin(e) {
+window.handleLogin = async function(e) {
   e.preventDefault();
-  const u = document.getElementById('login-username').value.trim().toLowerCase();
-  const p = document.getElementById('login-password').value.trim();
+  const loginRaw = document.getElementById('login-username').value.trim();
+  const passRaw = document.getElementById('login-password').value;
   const errBox = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
 
-  if (u === 'admin' && p === '1234') {
-    errBox.style.display = 'none';
-    currentSession = { role: 'admin', login: 'admin', name: 'Әкімші (Психолог)' };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-    applyAuthUI();
-    return;
+  errBox.style.display = 'none';
+  btn.disabled = true;
+  btn.innerText = '⏳ Кіруде...';
+
+  try {
+    const techEmail = toTechEmail(loginRaw);
+    await signInWithEmailAndPassword(auth, techEmail, passRaw);
+  } catch (err) {
+    console.error("Auth error:", err.code);
+    errBox.innerText = "Логин немесе пароль қате енгізілді!";
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '🔐 Кіру';
   }
+};
 
-  const foundStudent = students.find(
-    s => s.login.toLowerCase() === u && s.password === p
-  );
+window.logoutUser = async function() {
+  if (unsubStudents) { unsubStudents(); unsubStudents = null; }
+  if (unsubFeedbacks) { unsubFeedbacks(); unsubFeedbacks = null; }
+  await signOut(auth);
+};
 
-  if (foundStudent) {
-    errBox.style.display = 'none';
-    currentSession = {
-      role: 'student',
-      login: foundStudent.login,
-      studentId: foundStudent.id,
-      name: foundStudent.name
-    };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-    applyAuthUI();
-    return;
-  }
-
-  errBox.style.display = 'block';
-}
-
-function logoutUser() {
-  currentSession = null;
-  sessionStorage.removeItem(SESSION_KEY);
-  document.getElementById('login-username').value = '';
-  document.getElementById('login-password').value = '';
-  document.getElementById('login-error').style.display = 'none';
-  document.getElementById('app-shell').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-}
-
-function applyAuthUI() {
-  if (!currentSession) {
-    document.getElementById('login-screen').style.display = 'flex';
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    currentRole = null;
+    currentUid = null;
+    students = [];
+    feedbacks = [];
     document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
     return;
   }
+
+  currentUid = user.uid;
+  const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
+  currentRole = isAdmin ? 'admin' : 'student';
 
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app-shell').style.display = 'block';
 
-  const isAdmin = currentSession.role === 'admin';
-
-  // Toggle admin-only elements
   document.querySelectorAll('.admin-only').forEach(el => {
     el.style.display = isAdmin ? '' : 'none';
   });
-
-  // Lock/unlock admin-only form fields inside personality card
   document.querySelectorAll('.admin-lock').forEach(el => {
     el.disabled = !isAdmin;
   });
-
-  // Unlock elective subjects & future profession fields for both Admin and Student
   document.getElementById('st-subjects').disabled = false;
   document.getElementById('st-professions').disabled = false;
 
@@ -1519,36 +1491,168 @@ function applyAuthUI() {
 
   if (isAdmin) {
     document.getElementById('current-user-pill').innerText = '🛡️ Әкімші (admin)';
-    document.getElementById('header-subtitle').innerText = 'Оқушылардың тұлғалық картасы (Барлық 60 оқушы)';
-    document.getElementById('nav-btn-card').innerText = '1. Оқушының тұлғалық картасы (60 оқушы)';
+    document.getElementById('header-subtitle').innerText = 'Оқушылардың тұлғалық картасы (Бұлттық база)';
+    document.getElementById('nav-btn-card').innerText = '1. Оқушының тұлғалық картасы';
     document.getElementById('nav-btn-analytics').innerText = '2. Сыныптар бойынша жиынтық мониторинг';
     document.getElementById('nav-btn-trainings').innerText = '3. Профориентациялық тренингтер (8 модуль)';
     document.getElementById('nav-btn-program').innerText = '4. Бағдарлама паспорты және қосымша форматтар';
     layoutWrap.classList.remove('single-student-mode');
     noticeEl.style.display = 'none';
-    updateAdminFeedbackViews();
-    renderAccountsTable();
-    selectStudent(currentId || students[0].id);
-    renderAnalytics();
+    subscribeAdminData();
   } else {
-    const st = students.find(x => x.id === currentSession.studentId) || students[0];
-    currentId = st.id;
-    document.getElementById('current-user-pill').innerText = `🎓 ${st.name} (${st.grade})`;
-    document.getElementById('header-subtitle').innerText = `Жеке кабинет: ${st.name} • ${st.grade} сынып`;
-    // Sequential 1, 2, 3 numbering for student navigation tabs!
+    const loginShort = (user.email || '').split('@')[0];
+    document.getElementById('current-user-pill').innerText = `🎓 ${loginShort}`;
     document.getElementById('nav-btn-card').innerText = '1. Менің тұлғалық картам';
     document.getElementById('nav-btn-trainings').innerText = '2. Профориентациялық тренингтер (8 модуль)';
     document.getElementById('nav-btn-program').innerText = '3. Бағдарлама паспорты және қосымша форматтар';
     layoutWrap.classList.add('single-student-mode');
     noticeEl.style.display = 'block';
-    selectStudent(st.id);
+    subscribeSingleStudentData(user.uid);
   }
 
   switchTab('card', document.getElementById('nav-btn-card'));
+});
+
+// 5. REAL-TIME FIRESTORE LISTENERS
+function subscribeAdminData() {
+  if (unsubStudents) unsubStudents();
+  unsubStudents = onSnapshot(collection(db, "students"), (snap) => {
+    const arr = [];
+    snap.forEach(d => {
+      const data = d.data();
+      data.id = d.id;
+      data.subjects = normalizeSubjectPair(data.subjects);
+      arr.push(data);
+    });
+    arr.sort((a, b) => (a.orderNum || 999) - (b.orderNum || 999));
+    students = arr;
+
+    if (students.length > 0) {
+      if (!currentId || !students.some(x => x.id === currentId)) {
+        currentId = students[0].id;
+      }
+      selectStudent(currentId);
+    } else {
+      renderStudentList();
+    }
+    renderAnalytics();
+    renderAccountsTable();
+  });
+
+  if (unsubFeedbacks) unsubFeedbacks();
+  const qFb = query(collection(db, "feedback"), orderBy("createdAt", "desc"));
+  unsubFeedbacks = onSnapshot(qFb, (snap) => {
+    const fbArr = [];
+    snap.forEach(d => fbArr.push({ id: d.id, ...d.data() }));
+    feedbacks = fbArr;
+    updateAdminFeedbackViews();
+    const s = students.find(x => x.id === currentId);
+    if (s) renderCardFeedbackHistory(s);
+  });
 }
 
-// 5. FEEDBACK SYSTEM (Student -> Admin)
-function sendStudentFeedback() {
+function subscribeSingleStudentData(uid) {
+  if (unsubStudents) unsubStudents();
+  unsubStudents = onSnapshot(doc(db, "students", uid), (docSnap) => {
+    if (!docSnap.exists()) return;
+    const data = docSnap.data();
+    data.id = docSnap.id;
+    data.subjects = normalizeSubjectPair(data.subjects);
+    students = [data];
+    currentId = data.id;
+    document.getElementById('current-user-pill').innerText = `🎓 ${data.name} (${data.grade})`;
+    document.getElementById('header-subtitle').innerText = `Жеке кабинет: ${data.name} • ${data.grade} сынып`;
+    selectStudent(data.id);
+  });
+}
+
+// 6. MASS PROVISIONING OF 60 STUDENTS (ADMIN ONLY)
+window.provisionAll60Students = async function() {
+  if (currentRole !== 'admin') return;
+  const btn = document.getElementById('btn-provision-all');
+  const statusEl = document.getElementById('provision-status');
+  btn.disabled = true;
+
+  const credentialsExport = [["№", "Сыныбы", "Оқушының Т.А.Ә.", "Логин", "Пароль"]];
+  let idxCounter = 1;
+
+  try {
+    for (const [gradeName, names] of Object.entries(rawRosters)) {
+      for (let i = 0; i < names.length; i++) {
+        const fullName = names[i];
+        const loginCode = `student${pad3(idxCounter)}`;
+        const techEmail = `${loginCode}${DOMAIN_SUFFIX}`;
+        const rawPassword = generateSafePassword();
+
+        statusEl.innerText = `⏳ Жүктелуде: ${idxCounter} / 60 (${loginCode})...`;
+
+        let uid = null;
+        try {
+          const cred = await createUserWithEmailAndPassword(secondaryAuth, techEmail, rawPassword);
+          uid = cred.user.uid;
+        } catch (authErr) {
+          if (authErr.code === 'auth/email-already-in-use') {
+            credentialsExport.push([idxCounter, gradeName, fullName, loginCode, "(Бұрын тіркелген)"]);
+            idxCounter++;
+            continue;
+          } else {
+            throw authErr;
+          }
+        }
+
+        const arch = archetypes[(idxCounter + i) % archetypes.length];
+        const mods = trainings.map((t, mIdx) => ({
+          done: mIdx < arch.doneCount,
+          score: mIdx < arch.doneCount ? (mIdx % 2 === 0 ? 5 : 4) : "",
+          note: mIdx < arch.doneCount ? t.outcome : ""
+        }));
+        const isFemale = /(овна|евна|қызы)$/i.test(fullName.trim());
+
+        await setDoc(doc(db, "students", uid), {
+          orderNum: idxCounter,
+          login: loginCode,
+          name: fullName,
+          gender: isFemale ? "Қыз" : "Ұл",
+          grade: gradeName,
+          type: arch.type,
+          subjects: arch.subjects,
+          professions: arch.professions,
+          mbti: { ...arch.mbti },
+          gallupDomain: arch.gallupDomain,
+          gallupTop5: [...arch.gallupTop5],
+          scores: { ...arch.scores },
+          modules: mods,
+          conclusion: arch.conclusion,
+          recommendations: arch.recommendations,
+          localFeedbacks: []
+        });
+
+        credentialsExport.push([idxCounter, gradeName, fullName, loginCode, rawPassword]);
+        idxCounter++;
+      }
+    }
+
+    await signOut(secondaryAuth);
+
+    // Download CSV with passwords for psychologist's offline records
+    const csvRows = credentialsExport.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const blob = new Blob(["\uFEFF" + csvRows], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Loginder_men_Parolder_60_oqushy.csv";
+    a.click();
+
+    statusEl.innerText = "✅ Барлық 60 оқушы сәтті тіркелді және парольдер кестесі жүктелді!";
+  } catch (e) {
+    console.error(e);
+    statusEl.innerText = "❌ Қате: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// 7. FEEDBACK SYSTEM (FIRESTORE)
+window.sendStudentFeedback = async function() {
   const s = students.find(x => x.id === currentId);
   if (!s) return;
   const input = document.getElementById('student-fb-input');
@@ -1558,33 +1662,53 @@ function sendStudentFeedback() {
     return;
   }
 
+  const btn = document.getElementById('send-fb-btn');
+  btn.disabled = true;
+
   const now = new Date();
   const dateStr = now.toLocaleDateString('kk-KZ') + ' ' + now.toLocaleTimeString('kk-KZ', { hour: '2-digit', minute: '2-digit' });
-  const senderLabel = (currentSession && currentSession.role === 'admin')
+  const senderLabel = (currentRole === 'admin')
     ? `Әкімші (оқушы картасына жазба)`
     : `${s.name} (${s.grade})`;
 
-  if (!Array.isArray(s.feedbacks)) s.feedbacks = [];
-  s.feedbacks.unshift({
-    id: Date.now(),
+  const msgObj = {
+    createdAt: Date.now(),
     date: dateStr,
     sender: senderLabel,
-    text: text,
-    readByAdmin: currentSession && currentSession.role === 'admin'
-  });
+    studentUid: s.id,
+    studentName: s.name,
+    grade: s.grade,
+    login: s.login,
+    text: text
+  };
 
-  input.value = '';
-  saveToStorage();
-  renderCardFeedbackHistory(s);
-  updateAdminFeedbackViews();
+  try {
+    // 1. Write to global feedback collection (for Admin Tab 5)
+    await addDoc(collection(db, "feedback"), msgObj);
 
-  const statusEl = document.getElementById('fb-sent-status');
-  statusEl.innerText = '✅ Хабарламаңыз әкімшіге сәтті жіберілді!';
-  setTimeout(() => { statusEl.innerText = ''; }, 4000);
-}
+    // 2. Also append to student's own card history so the student can see their sent messages
+    const updatedLocal = [msgObj, ...(s.localFeedbacks || [])];
+    await updateDoc(doc(db, "students", s.id), { localFeedbacks: updatedLocal });
+
+    if (currentRole !== 'admin') {
+      s.localFeedbacks = updatedLocal;
+      renderCardFeedbackHistory(s);
+    }
+
+    input.value = '';
+    const statusEl = document.getElementById('fb-sent-status');
+    statusEl.innerText = '✅ Хабарламаңыз әкімшіге сәтті жіберілді!';
+    setTimeout(() => { statusEl.innerText = ''; }, 4000);
+  } catch (e) {
+    console.error(e);
+    alert("Хабарламаны жіберу кезінде қате шықты: " + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
 
 function renderCardFeedbackHistory(s) {
-  const list = s.feedbacks || [];
+  const list = s.localFeedbacks || [];
   document.getElementById('card-fb-badge').innerText = `${list.length} хабарлама`;
   const container = document.getElementById('card-feedback-history');
   if (list.length === 0) {
@@ -1603,47 +1727,30 @@ function renderCardFeedbackHistory(s) {
 }
 
 function updateAdminFeedbackViews() {
-  const allFbs = [];
-  students.forEach(s => {
-    (s.feedbacks || []).forEach(fb => {
-      allFbs.push({
-        studentId: s.id,
-        studentName: s.name,
-        grade: s.grade,
-        login: s.login,
-        date: fb.date,
-        text: fb.text,
-        id: fb.id
-      });
-    });
-  });
-
-  allFbs.sort((a, b) => b.id - a.id);
-
   const navBadge = document.getElementById('nav-fb-count');
-  if (navBadge) navBadge.innerText = allFbs.length;
+  if (navBadge) navBadge.innerText = feedbacks.length;
 
   const totalBadge = document.getElementById('admin-fb-total-badge');
-  if (totalBadge) totalBadge.innerText = `Барлығы: ${allFbs.length} хабарлама`;
+  if (totalBadge) totalBadge.innerText = `Барлығы: ${feedbacks.length} хабарлама`;
 
   const listEl = document.getElementById('admin-feedback-list');
   if (!listEl) return;
 
-  if (allFbs.length === 0) {
+  if (feedbacks.length === 0) {
     listEl.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Оқушылардан әзірге кері байланыс хабарламалары түскен жоқ.</p>`;
     return;
   }
 
-  listEl.innerHTML = allFbs.map((item, idx) => `
+  listEl.innerHTML = feedbacks.map((item, idx) => `
     <div class="feedback-item" style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
       <div style="flex:1; min-width:250px;">
         <div class="feedback-meta">
-          <span><strong>${idx + 1}. ${item.studentName}</strong> • <span class="badge badge-blue">${item.grade}</span> • <code>${item.login}</code></span>
-          <span>🕒 ${item.date}</span>
+          <span><strong>${idx + 1}. ${item.studentName || ''}</strong> • <span class="badge badge-blue">${item.grade || ''}</span> • <code>${item.login || ''}</code></span>
+          <span>🕒 ${item.date || ''}</span>
         </div>
-        <div style="font-size:0.9rem; color:#0f172a; margin-top:0.3rem; white-space:pre-wrap;">${item.text}</div>
+        <div style="font-size:0.9rem; color:#0f172a; margin-top:0.3rem; white-space:pre-wrap;">${item.text || ''}</div>
       </div>
-      <button class="btn btn-outline" style="font-size:0.78rem; padding:0.35rem 0.7rem;" onclick="selectStudent(${item.studentId}); switchTab('card', document.getElementById('nav-btn-card'));">
+      <button class="btn btn-outline" style="font-size:0.78rem; padding:0.35rem 0.7rem;" onclick="selectStudent('${item.studentUid}'); switchTab('card', document.getElementById('nav-btn-card'));">
         Картасын ашу →
       </button>
     </div>
@@ -1653,30 +1760,22 @@ function updateAdminFeedbackViews() {
 function renderAccountsTable() {
   const tbody = document.getElementById('accounts-table-body');
   if (!tbody) return;
-  let rows = `
-    <tr style="background:#fef3c7;">
-      <td><strong>0</strong></td>
-      <td><span class="badge badge-amber">Әкімші</span></td>
-      <td>Барлық сыныптар</td>
-      <td><strong>Психолог / Әкімші</strong></td>
-      <td><code>admin</code></td>
-      <td><code>1234</code></td>
-    </tr>
-  `;
-  rows += students.map((s, idx) => `
+  if (students.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">База бос. Жоғарыдағы «60 оқушыны Firebase-ке жаппай жүктеу» батырмасын басыңыз.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = students.map((s, idx) => `
     <tr>
       <td>${idx + 1}</td>
-      <td><span class="badge badge-blue">Оқушы</span></td>
       <td>${s.grade}</td>
       <td>${s.name}</td>
       <td><code>${s.login}</code></td>
-      <td><code>${s.password}</code></td>
+      <td><span class="badge badge-green">☁️ Firebase-те белсенді</span></td>
     </tr>
   `).join('');
-  tbody.innerHTML = rows;
 }
 
-// 6. RENDER TRAININGS METHODOLOGY TAB
+// 8. RENDER TRAININGS METHODOLOGY TAB
 function renderTrainings() {
   const container = document.getElementById('training-list');
   container.innerHTML = trainings.map((t, i) => `
@@ -1694,36 +1793,42 @@ function renderTrainings() {
   `).join('');
 }
 
-// 7. STUDENT LIST & FILTERING
-function setClassFilter(cls, btn) {
+// 9. STUDENT LIST & FILTERING
+window.setClassFilter = function(cls, btn) {
   classFilter = cls;
   btn.parentElement.querySelectorAll('.class-pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   renderStudentList();
-}
+};
 
-function renderStudentList() {
-  const query = document.getElementById('search-student').value.toLowerCase();
+window.renderStudentList = function() {
+  const queryStr = document.getElementById('search-student').value.toLowerCase();
   const container = document.getElementById('student-list-container');
 
   const filtered = students.filter(s => {
     const matchClass = (classFilter === 'ALL') || (s.grade === classFilter);
-    const code = (s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp).toLowerCase();
+    const code = ((s.mbti?.ei || '') + (s.mbti?.sn || '') + (s.mbti?.tf || '') + (s.mbti?.jp || '')).toLowerCase();
     const loginStr = (s.login || '').toLowerCase();
-    const matchQuery = s.name.toLowerCase().includes(query) || s.grade.toLowerCase().includes(query) || code.includes(query) || loginStr.includes(query);
+    const matchQuery = (s.name || '').toLowerCase().includes(queryStr) || (s.grade || '').toLowerCase().includes(queryStr) || code.includes(queryStr) || loginStr.includes(queryStr);
     return matchClass && matchQuery;
   });
 
   document.getElementById('total-count').innerText = filtered.length;
 
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); padding:0.5rem;">Оқушылар табылмады. 6-қойындыдан базаны жүктеңіз.</div>`;
+    return;
+  }
+
   container.innerHTML = filtered.map((s, idx) => {
-    const avg = (Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6).toFixed(1);
-    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
+    const avg = (Object.values(sc).reduce((a,b)=>a+b, 0) / 6).toFixed(1);
+    const code = (s.mbti?.ei || 'I') + (s.mbti?.sn || 'N') + (s.mbti?.tf || 'T') + (s.mbti?.jp || 'J');
     const doneCnt = (s.modules || []).filter(m => m.done).length;
-    const fbCnt = (s.feedbacks || []).length;
+    const fbCnt = (s.localFeedbacks || []).length;
     const fbBadge = fbCnt > 0 ? ` • 💬 ${fbCnt}` : '';
     return `
-      <div class="student-item ${s.id === currentId ? 'selected' : ''}" onclick="selectStudent(${s.id})">
+      <div class="student-item ${s.id === currentId ? 'selected' : ''}" onclick="selectStudent('${s.id}')">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.4rem;">
           <span style="font-weight:700; font-size:0.88rem;">${idx + 1}. ${s.name}</span>
           <span class="badge badge-purple" style="font-size:0.68rem;">${code}</span>
@@ -1734,18 +1839,18 @@ function renderStudentList() {
       </div>
     `;
   }).join('');
-}
+};
 
-function selectStudent(id) {
+window.selectStudent = function(id) {
   currentId = id;
   const s = students.find(x => x.id === id);
   if (!s) return;
 
   document.getElementById('card-login-tag').innerText = `Логин: ${s.login}`;
-  document.getElementById('st-name').value = s.name;
-  document.getElementById('st-gender').value = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
-  document.getElementById('st-grade').value = s.grade;
-  document.getElementById('st-type').value = s.type;
+  document.getElementById('st-name').value = s.name || "";
+  document.getElementById('st-gender').value = s.gender || "Ұл";
+  document.getElementById('st-grade').value = s.grade || "9 «А»";
+  document.getElementById('st-type').value = s.type || "I — Зерттеушілік бағыт (Investigative)";
 
   const normSubj = normalizeSubjectPair(s.subjects);
   const subjSel = document.getElementById('st-subjects');
@@ -1756,7 +1861,7 @@ function selectStudent(id) {
     subjSel.appendChild(opt);
   }
   subjSel.value = normSubj;
-  onElectiveSubjectsChange(false);
+  window.onElectiveSubjectsChange(false);
 
   const profSel = document.getElementById('st-professions');
   const savedProf = s.professions || "";
@@ -1774,26 +1879,27 @@ function selectStudent(id) {
   document.getElementById('mbti-sn').value = s.mbti?.sn || "N";
   document.getElementById('mbti-tf').value = s.mbti?.tf || "T";
   document.getElementById('mbti-jp').value = s.mbti?.jp || "J";
-  updateMbtiSummary();
+  window.updateMbtiSummary();
 
   document.getElementById('gallup-domain').value = s.gallupDomain || "Стратегиялық ойлау (Strategic Thinking)";
   selectedGallup = [...(s.gallupTop5 || [])];
-  updateGallupUI();
+  window.updateGallupUI();
 
+  const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
   ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].forEach(k => {
     const el = document.getElementById(`sc-${k}`);
-    el.value = s.scores[k];
-    document.getElementById(`val-sc-${k}`).innerText = s.scores[k];
+    el.value = sc[k] || 6;
+    document.getElementById(`val-sc-${k}`).innerText = sc[k] || 6;
   });
 
   renderStudentTrainingTracker(s.modules || []);
   renderCardFeedbackHistory(s);
-  renderStudentList();
+  if (currentRole === 'admin') renderStudentList();
   drawRadarAndStatus();
-}
+};
 
-// 8. MBTI & GALLUP UI UPDATES
-function updateMbtiSummary() {
+// 10. MBTI & GALLUP UI UPDATES
+window.updateMbtiSummary = function() {
   const code = document.getElementById('mbti-ei').value +
                document.getElementById('mbti-sn').value +
                document.getElementById('mbti-tf').value +
@@ -1801,9 +1907,9 @@ function updateMbtiSummary() {
   const info = mbtiProfiles[code] || { role: "", desc: "" };
   document.getElementById('mbti-badge').innerText = `${code} — ${info.role}`;
   document.getElementById('mbti-desc').innerHTML = `<strong>${code} (${info.role}):</strong> ${info.desc}`;
-}
+};
 
-function updateGallupUI() {
+window.updateGallupUI = function() {
   const domain = document.getElementById('gallup-domain').value;
   document.getElementById('gallup-domain-badge').innerText = domain.split('(')[0].trim();
 
@@ -1817,10 +1923,10 @@ function updateGallupUI() {
     selectedGallup.length > 0
       ? `Таңдалған Топ-${selectedGallup.length}: ${selectedGallup.join(', ')}`
       : "Таланттар таңдалмаған (жоғарыдан 5 талантқа дейін белгілеңіз)";
-}
+};
 
-function toggleGallupTalent(name) {
-  if (!currentSession || currentSession.role !== 'admin') return;
+window.toggleGallupTalent = function(name) {
+  if (currentRole !== 'admin') return;
   if (selectedGallup.includes(name)) {
     selectedGallup = selectedGallup.filter(x => x !== name);
   } else {
@@ -1830,12 +1936,12 @@ function toggleGallupTalent(name) {
     }
     selectedGallup.push(name);
   }
-  updateGallupUI();
-}
+  window.updateGallupUI();
+};
 
-// 9. TRAINING TRACKER INSIDE STUDENT CARD
+// 11. TRAINING TRACKER INSIDE STUDENT CARD
 function renderStudentTrainingTracker(modules) {
-  const isAdmin = currentSession && currentSession.role === 'admin';
+  const isAdmin = currentRole === 'admin';
   const disAttr = isAdmin ? '' : 'disabled';
   const tbody = document.getElementById('student-training-tracker-body');
   tbody.innerHTML = trainings.map((t, idx) => {
@@ -1865,7 +1971,7 @@ function renderStudentTrainingTracker(modules) {
   recalcTrainingProgress();
 }
 
-function onToggleModule(idx) {
+window.onToggleModule = function(idx) {
   const cb = document.getElementById(`mod-done-${idx}`);
   const sel = document.getElementById(`mod-score-${idx}`);
   if (cb && sel) {
@@ -1876,7 +1982,7 @@ function onToggleModule(idx) {
     }
   }
   recalcTrainingProgress();
-}
+};
 
 function recalcTrainingProgress() {
   let done = 0;
@@ -1889,50 +1995,55 @@ function recalcTrainingProgress() {
   document.getElementById('training-progress-bar').style.width = `${pct}%`;
 }
 
-// 10. SAVE / ADD / DELETE STUDENT
-function updateSlider(el) {
+// 12. SAVE STUDENT TO FIRESTORE
+window.updateSlider = function(el) {
   document.getElementById(`val-${el.id}`).innerText = el.value;
   drawRadarAndStatus();
-}
+};
 
-function updateLivePreview() {
+window.updateLivePreview = function() {
   drawRadarAndStatus();
-}
+};
 
-function saveCurrentStudent() {
+window.saveCurrentStudent = async function() {
   const s = students.find(x => x.id === currentId);
   if (!s) return;
 
-  const isAdmin = currentSession && currentSession.role === 'admin';
+  const btn = document.getElementById('save-card-btn');
+  btn.disabled = true;
+  btn.innerText = '⏳ Сақталуда...';
 
-  s.subjects = document.getElementById('st-subjects').value;
-  s.professions = document.getElementById('st-professions').value;
+  const payload = {
+    subjects: document.getElementById('st-subjects').value,
+    professions: document.getElementById('st-professions').value
+  };
 
-  if (isAdmin) {
-    s.name = document.getElementById('st-name').value || "Аты-жөні көрсетілмеген";
-    s.gender = document.getElementById('st-gender').value;
-    s.grade = document.getElementById('st-grade').value;
-    s.type = document.getElementById('st-type').value;
-    s.conclusion = document.getElementById('st-conclusion').value;
-    s.recommendations = document.getElementById('st-recommendations').value;
+  if (currentRole === 'admin') {
+    payload.name = document.getElementById('st-name').value || "Аты-жөні көрсетілмеген";
+    payload.gender = document.getElementById('st-gender').value;
+    payload.grade = document.getElementById('st-grade').value;
+    payload.type = document.getElementById('st-type').value;
+    payload.conclusion = document.getElementById('st-conclusion').value;
+    payload.recommendations = document.getElementById('st-recommendations').value;
 
-    s.mbti = {
+    payload.mbti = {
       ei: document.getElementById('mbti-ei').value,
       sn: document.getElementById('mbti-sn').value,
       tf: document.getElementById('mbti-tf').value,
       jp: document.getElementById('mbti-jp').value
     };
-    s.gallupDomain = document.getElementById('gallup-domain').value;
-    s.gallupTop5 = [...selectedGallup];
+    payload.gallupDomain = document.getElementById('gallup-domain').value;
+    payload.gallupTop5 = [...selectedGallup];
 
+    payload.scores = {};
     ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].forEach(k => {
-      s.scores[k] = parseInt(document.getElementById(`sc-${k}`).value);
+      payload.scores[k] = parseInt(document.getElementById(`sc-${k}`).value);
     });
 
-    s.modules = [];
+    payload.modules = [];
     for (let i = 0; i < 8; i++) {
       const rawVal = document.getElementById(`mod-score-${i}`).value;
-      s.modules.push({
+      payload.modules.push({
         done: document.getElementById(`mod-done-${i}`).checked,
         score: rawVal === "" ? "" : parseInt(rawVal),
         note: document.getElementById(`mod-note-${i}`).value
@@ -1940,60 +2051,21 @@ function saveCurrentStudent() {
     }
   }
 
-  saveToStorage();
-  if (isAdmin) {
-    renderStudentList();
-    drawRadarAndStatus();
-    renderAnalytics();
-    renderAccountsTable();
+  try {
+    await updateDoc(doc(db, "students", s.id), payload);
+    alert("✅ Өзгерістер бұлттық базаға сәтті сақталды!");
+  } catch (e) {
+    console.error(e);
+    alert("❌ Сақтау қатесі: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '💾 Бұлтқа сақтау';
   }
-  alert("Өзгерістер сәтті сақталды!");
-}
+};
 
-function addNewStudent() {
-  if (!currentSession || currentSession.role !== 'admin') return;
-  const newId = Date.now();
-  const nextNum = students.length + 1;
-  const loginCode = `student${pad3(nextNum)}`;
-  students.unshift({
-    id: newId,
-    login: loginCode,
-    password: loginCode,
-    name: "Жаңа оқушы",
-    gender: "Қыз",
-    grade: classFilter === 'ALL' ? '9 «А»' : classFilter,
-    type: "S — Әлеуметтік бағыт (Social)",
-    subjects: "",
-    professions: "",
-    mbti: { ei: "E", sn: "N", tf: "F", jp: "J" },
-    gallupDomain: "Қарым-қатынас құру (Relationship Building)",
-    gallupTop5: ["Эмпатия (Empathy)", "Коммуникация (Communication)"],
-    scores: { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 },
-    modules: trainings.map(() => ({ done: false, score: "", note: "" })),
-    conclusion: "",
-    recommendations: "",
-    feedbacks: []
-  });
-  saveToStorage();
-  selectStudent(newId);
-  renderAnalytics();
-  renderAccountsTable();
-}
-
-function deleteCurrentStudent() {
-  if (!currentSession || currentSession.role !== 'admin') return;
-  if (students.length <= 1) return alert("Кемінде бір оқушы картасы қалуы тиіс.");
-  students = students.filter(x => x.id !== currentId);
-  saveToStorage();
-  selectStudent(students[0].id);
-  renderAnalytics();
-  renderAccountsTable();
-  updateAdminFeedbackViews();
-}
-
-// 11. SVG RADAR CHART
+// 13. SVG RADAR CHART
 function drawRadarAndStatus() {
-  const vals = ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].map(k => parseInt(document.getElementById(`sc-${k}`).value));
+  const vals = ['cog', 'mot', 'emo', 'soc', 'org', 'dec'].map(k => parseInt(document.getElementById(`sc-${k}`).value || 6));
   const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
 
   const ind = document.getElementById('readiness-indicator');
@@ -2046,13 +2118,13 @@ function drawRadarAndStatus() {
   document.getElementById('radar-svg').innerHTML = svgHtml;
 }
 
-// 12. SCHOOL / CLASS ANALYTICS TRACKER
-function setAnalyticsClass(cls, btn) {
+// 14. SCHOOL / CLASS ANALYTICS TRACKER
+window.setAnalyticsClass = function(cls, btn) {
   analyticsClassFilter = cls;
   btn.parentElement.querySelectorAll('.class-pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   renderAnalytics();
-}
+};
 
 function renderAnalytics() {
   const list = analyticsClassFilter === 'ALL'
@@ -2061,7 +2133,6 @@ function renderAnalytics() {
 
   const total = list.length;
   document.getElementById('an-total').innerText = `${total} оқушы`;
-
   if (total === 0) return;
 
   let totalModsDone = 0;
@@ -2073,7 +2144,7 @@ function renderAnalytics() {
     const done = (s.modules || []).filter(m => m.done).length;
     totalModsDone += done;
 
-    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const code = (s.mbti?.ei || 'I') + (s.mbti?.sn || 'N') + (s.mbti?.tf || 'T') + (s.mbti?.jp || 'J');
     mbtiCounts[code] = (mbtiCounts[code] || 0) + 1;
 
     const dom = s.gallupDomain || "Белгісіз";
@@ -2143,15 +2214,16 @@ function renderAnalytics() {
   const riasecCounts = {};
 
   list.forEach(s => {
-    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    const g = s.gender || "Ұл";
     if (g === "Қыз") girls++; else boys++;
 
-    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
+    const avgNum = Object.values(sc).reduce((a,b)=>a+b, 0) / 6;
     if (avgNum >= 7.5) highCnt++;
     else if (avgNum >= 5.5) midCnt++;
     else lowCnt++;
 
-    const rKey = s.type.split('(')[0].trim();
+    const rKey = (s.type || '').split('(')[0].trim();
     riasecCounts[rKey] = (riasecCounts[rKey] || 0) + 1;
   });
 
@@ -2181,25 +2253,26 @@ function renderAnalytics() {
   `;
 
   document.getElementById('summary-table-body').innerHTML = list.map((s, idx) => {
-    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const code = (s.mbti?.ei || 'I') + (s.mbti?.sn || 'N') + (s.mbti?.tf || 'T') + (s.mbti?.jp || 'J');
     const done = (s.modules || []).filter(m => m.done).length;
-    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
+    const avgNum = Object.values(sc).reduce((a,b)=>a+b, 0) / 6;
     const avg = avgNum.toFixed(1);
     const lvlBadge = avgNum >= 7.5
       ? '<span class="badge badge-green">Жоғары</span>'
       : (avgNum >= 5.5 ? '<span class="badge badge-amber">Орташа</span>' : '<span class="badge badge-red">Төмен</span>');
-    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
+    const g = s.gender || "Ұл";
     const talentsShort = (s.gallupTop5 || []).map(x => x.split('(')[0].trim()).join(', ');
     return `
-      <tr style="cursor:pointer;" onclick="selectStudent(${s.id}); switchTab('card', document.getElementById('nav-btn-card'));">
+      <tr style="cursor:pointer;" onclick="selectStudent('${s.id}'); switchTab('card', document.getElementById('nav-btn-card'));">
         <td>${idx + 1}</td>
         <td><strong>${s.name}</strong></td>
         <td>${g}</td>
         <td>${s.grade}</td>
-        <td>${s.type.split('(')[0]}</td>
+        <td>${(s.type || '').split('(')[0]}</td>
         <td><span class="badge badge-purple">${code}</span></td>
         <td>
-          <div style="font-weight:600; font-size:0.82rem; color:var(--accent);">${s.gallupDomain.split('(')[0]}</div>
+          <div style="font-weight:600; font-size:0.82rem; color:var(--accent);">${(s.gallupDomain || '').split('(')[0]}</div>
           <div style="font-size:0.77rem; color:var(--muted);">${talentsShort}</div>
         </td>
         <td><strong>${done} / 8</strong> (${Math.round(done/8*100)}%)</td>
@@ -2209,7 +2282,7 @@ function renderAnalytics() {
   }).join('');
 }
 
-function exportSvodExcel() {
+window.exportSvodExcel = function() {
   const list = analyticsClassFilter === 'ALL'
     ? students
     : students.filter(s => s.grade === analyticsClassFilter);
@@ -2223,15 +2296,15 @@ function exportSvodExcel() {
   ];
 
   const rows = list.map((s, idx) => {
-    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const code = (s.mbti?.ei || 'I') + (s.mbti?.sn || 'N') + (s.mbti?.tf || 'T') + (s.mbti?.jp || 'J');
     const done = (s.modules || []).filter(m => m.done).length;
-    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
+    const avgNum = Object.values(sc).reduce((a,b)=>a+b, 0) / 6;
     const lvl = avgNum >= 7.5 ? "Жоғары" : (avgNum >= 5.5 ? "Орташа" : "Төмен");
-    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
     return [
-      idx + 1, s.name, s.login, g, s.grade, s.type,
+      idx + 1, s.name, s.login, s.gender, s.grade, s.type,
       s.subjects, s.professions, code, s.gallupDomain, (s.gallupTop5 || []).join("; "),
-      s.scores.cog, s.scores.mot, s.scores.emo, s.scores.soc, s.scores.org, s.scores.dec,
+      sc.cog, sc.mot, sc.emo, sc.soc, sc.org, sc.dec,
       avgNum.toFixed(1), lvl, `${done}/8`, `${Math.round(done/8*100)}%`
     ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";");
   });
@@ -2243,9 +2316,9 @@ function exportSvodExcel() {
   a.href = URL.createObjectURL(blob);
   a.download = `Svod_Monitoring_${label}.csv`;
   a.click();
-}
+};
 
-function exportSvodDoc() {
+window.exportSvodDoc = function() {
   const list = analyticsClassFilter === 'ALL'
     ? students
     : students.filter(s => s.grade === analyticsClassFilter);
@@ -2253,36 +2326,32 @@ function exportSvodDoc() {
   if (!total) return;
 
   let boys = 0, girls = 0, highCnt = 0, midCnt = 0, lowCnt = 0, totalModsDone = 0;
-  const riasecCounts = {}, mbtiCounts = {}, domainCounts = {};
+  const riasecCounts = {};
 
   list.forEach(s => {
-    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
-    if (g === "Қыз") girls++; else boys++;
-    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    if (s.gender === "Қыз") girls++; else boys++;
+    const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
+    const avgNum = Object.values(sc).reduce((a,b)=>a+b, 0) / 6;
     if (avgNum >= 7.5) highCnt++; else if (avgNum >= 5.5) midCnt++; else lowCnt++;
     totalModsDone += (s.modules || []).filter(m => m.done).length;
-    const rKey = s.type;
-    riasecCounts[rKey] = (riasecCounts[rKey] || 0) + 1;
-    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
-    mbtiCounts[code] = (mbtiCounts[code] || 0) + 1;
-    domainCounts[s.gallupDomain] = (domainCounts[s.gallupDomain] || 0) + 1;
+    riasecCounts[s.type] = (riasecCounts[s.type] || 0) + 1;
   });
 
   const titleText = analyticsClassFilter === 'ALL' ? 'Барлық 9-сыныптар (9 «А», «Б», «С»)' : `${analyticsClassFilter} сыныбы`;
   const tableRows = list.map((s, idx) => {
-    const code = s.mbti.ei + s.mbti.sn + s.mbti.tf + s.mbti.jp;
+    const code = (s.mbti?.ei || 'I') + (s.mbti?.sn || 'N') + (s.mbti?.tf || 'T') + (s.mbti?.jp || 'J');
     const done = (s.modules || []).filter(m => m.done).length;
-    const avgNum = Object.values(s.scores).reduce((a,b)=>a+b, 0) / 6;
+    const sc = s.scores || { cog: 6, mot: 6, emo: 6, soc: 6, org: 6, dec: 6 };
+    const avgNum = Object.values(sc).reduce((a,b)=>a+b, 0) / 6;
     const lvl = avgNum >= 7.5 ? "Жоғары" : (avgNum >= 5.5 ? "Орташа" : "Төмен");
-    const g = s.gender || (/(овна|евна|қызы)$/i.test(s.name.trim()) ? "Қыз" : "Ұл");
     return `<tr>
       <td>${idx + 1}</td>
       <td>${s.name}</td>
-      <td>${g}</td>
+      <td>${s.gender}</td>
       <td>${s.grade}</td>
-      <td>${s.type.split('(')[0]}</td>
+      <td>${(s.type || '').split('(')[0]}</td>
       <td>${code}</td>
-      <td>${s.gallupDomain.split('(')[0]}: ${(s.gallupTop5 || []).map(x=>x.split('(')[0].trim()).join(', ')}</td>
+      <td>${(s.gallupDomain || '').split('(')[0]}: ${(s.gallupTop5 || []).map(x=>x.split('(')[0].trim()).join(', ')}</td>
       <td>${done}/8 (${Math.round(done/8*100)}%)</td>
       <td>${avgNum.toFixed(1)} (${lvl})</td>
     </tr>`;
@@ -2323,12 +2392,11 @@ function exportSvodDoc() {
   a.href = URL.createObjectURL(blob);
   a.download = `Svod_Analiz_${label}.doc`;
   a.click();
-}
+};
 
-// 13. TABS & JSON EXPORT/IMPORT
-function switchTab(tabId, btn) {
-  const isAdmin = currentSession && currentSession.role === 'admin';
-  if (!isAdmin && (tabId === 'analytics' || tabId === 'accounts' || tabId === 'feedbacks')) return;
+// 15. TABS & JSON EXPORT
+window.switchTab = function(tabId, btn) {
+  if (currentRole !== 'admin' && (tabId === 'analytics' || tabId === 'accounts' || tabId === 'feedbacks')) return;
 
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -2337,44 +2405,16 @@ function switchTab(tabId, btn) {
   if (tabId === 'analytics') renderAnalytics();
   if (tabId === 'accounts') renderAccountsTable();
   if (tabId === 'feedbacks') updateAdminFeedbackViews();
-}
+};
 
-function exportJSON() {
+window.exportJSON = function() {
   const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'kasibi_bagdar_9abc_karta.json';
+  a.download = 'kasibi_bagdar_9abc_cloud_backup.json';
   a.click();
-}
+};
 
-function importJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const data = JSON.parse(ev.target.result);
-      if (Array.isArray(data) && data.length > 0) {
-        data.forEach((s, i) => {
-          if (!s.login) s.login = `student${pad3(i + 1)}`;
-          if (!s.password) s.password = s.login;
-          if (!Array.isArray(s.feedbacks)) s.feedbacks = [];
-          s.subjects = normalizeSubjectPair(s.subjects);
-        });
-        students = data;
-        saveToStorage();
-        selectStudent(students[0].id);
-        renderAnalytics();
-        renderAccountsTable();
-        updateAdminFeedbackViews();
-        alert("Деректер сәтті жүктелді!");
-      }
-    } catch { alert("Файл форматы қате."); }
-  };
-  reader.readAsText(file);
-}
-
-// AUTO-EXPAND TEXTAREAS FOR PRINT SO NO WORDS ARE CUT OFF
 window.addEventListener('beforeprint', () => {
   document.querySelectorAll('textarea').forEach(ta => {
     ta.style.height = 'auto';
@@ -2385,7 +2425,6 @@ window.addEventListener('beforeprint', () => {
 // INIT
 populateElectiveSubjectsDropdown();
 renderTrainings();
-applyAuthUI();
 </script>
 </body>
 </html>
