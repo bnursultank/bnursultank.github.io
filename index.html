@@ -25,49 +25,90 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Lora', Georgia, serif; }
   body { background: var(--bg); color: var(--text); line-height: 1.55; }
 
-  /* LOGIN OVERLAY */
+  /* SPLIT-SCREEN LOGIN OVERLAY (CANVA STYLE) */
   #login-screen {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 45%, #ecfdf5 100%);
+    background: #ffffff;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    overflow-y: auto;
+  }
+  .login-split-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+  }
+  .login-visual-side {
+    flex: 1.15;
+    background-color: #eef2f6;
+    background-image: url('login-bg.jpg'), linear-gradient(160deg, #e2e8f0 0%, #f1f5f9 55%, #d1fae5 100%);
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.5rem;
+  }
+  .login-visual-caption {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 1rem;
+    padding: 1.15rem 1.4rem;
+    max-width: 440px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+  }
+  .login-visual-caption strong {
+    display: block;
+    color: #0f172a;
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+  }
+  .login-visual-caption span {
+    font-size: 0.84rem;
+    color: #475569;
+  }
+  .login-form-side {
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.25rem;
+    padding: 2.5rem 2rem;
+    background: #ffffff;
   }
   .login-card {
     width: 100%;
-    max-width: 440px;
-    background: #ffffff;
-    border: 1px solid #fed7aa;
-    border-radius: 1rem;
-    padding: 2rem 1.75rem;
-    box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14);
-    animation: fadeIn 0.3s ease;
+    max-width: 410px;
+    animation: fadeIn 0.35s ease;
   }
-  .login-badge {
-    display: inline-block;
-    background: #ffca86;
-    color: #0f172a;
-    font-size: 0.78rem;
+  .login-brand {
+    font-size: 1.55rem;
     font-weight: 700;
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    margin-bottom: 0.85rem;
-    border: 1px solid #f5b96b;
+    color: #0f172a;
+    line-height: 1.25;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  .login-brand span {
+    color: var(--primary);
   }
   .login-title {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.35;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.35rem;
   }
   .login-sub {
-    font-size: 0.86rem;
-    color: #475569;
-    margin-bottom: 1.35rem;
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
   }
   .login-error {
     display: none;
@@ -75,35 +116,66 @@
     color: #991b1b;
     border: 1px solid #fecaca;
     border-radius: 0.5rem;
-    padding: 0.55rem 0.75rem;
-    font-size: 0.83rem;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    margin-bottom: 0.95rem;
+    margin-bottom: 1rem;
+  }
+  .login-card .form-group {
+    margin-bottom: 1.15rem;
+  }
+  .login-card label {
+    font-size: 0.9rem;
+    color: #1e293b;
+    margin-bottom: 0.4rem;
+  }
+  .login-card input[type="text"],
+  .login-card input[type="password"] {
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.6rem;
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.95rem;
+    background: #f8fafc;
+    transition: all 0.2s;
+  }
+  .login-card input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.14);
   }
   .pass-wrap { position: relative; }
   .pass-toggle {
     position: absolute;
-    right: 0.65rem;
+    right: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     color: var(--muted);
     padding: 0.2rem;
   }
   .login-submit {
     width: 100%;
     justify-content: center;
-    padding: 0.7rem 1rem;
-    font-size: 0.95rem;
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
     background: #2e8b57;
     color: #ffffff;
-    margin-top: 0.35rem;
+    border-radius: 0.6rem;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 12px rgba(46, 139, 87, 0.25);
   }
   .login-submit:hover { background: #246f45; }
   .login-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+  @media (max-width: 860px) {
+    .login-split-container { flex-direction: column; }
+    .login-visual-side { min-height: 240px; flex: none; padding: 1.25rem; }
+    .login-form-side { padding: 2rem 1.25rem; }
+  }
 
   #app-shell { display: none; }
 
@@ -413,27 +485,40 @@
 </head>
 <body>
 
-<!-- LOGIN GATE SCREEN -->
+<!-- SPLIT-SCREEN LOGIN GATE SCREEN -->
 <div id="login-screen">
-  <div class="login-card">
-    <span class="login-badge">🎓 Кәсіби бағдарлау платформасы</span>
-    <h2 class="login-title">Жеке кабинетке кіру</h2>
-    <p class="login-sub">Жүйеге кіру үшін логин мен парольді енгізіңіз</p>
-    <div id="login-error" class="login-error">Логин немесе пароль қате енгізілді!</div>
-    <form id="login-form" onsubmit="handleLogin(event)">
-      <div class="form-group">
-        <label for="login-username">Логин</label>
-        <input type="text" id="login-username" placeholder="Мысалы: student001 немесе admin" autocomplete="username" required>
+  <div class="login-split-container">
+    <!-- Left visual panel (Canva image slot) -->
+    <div class="login-visual-side">
+      <div class="login-visual-caption">
+        <strong>Болашақ мамандығыңды саналы түрде таңда!</strong>
+        <span>Дж. Холланд (RIASEC), MBTI және Gallup CliftonStrengths диагностикалық платформасы</span>
       </div>
-      <div class="form-group">
-        <label for="login-password">Пароль</label>
-        <div class="pass-wrap">
-          <input type="password" id="login-password" placeholder="Парольді енгізіңіз" autocomplete="current-password" required>
-          <button type="button" class="pass-toggle" onclick="togglePasswordVisibility()" title="Көрсету / Жасыру">👁️</button>
-        </div>
+    </div>
+
+    <!-- Right login form panel -->
+    <div class="login-form-side">
+      <div class="login-card">
+        <div class="login-brand">Кәсіби бағдарлау<br><span>платформасы</span></div>
+        <h2 class="login-title">Жеке кабинетке кіру</h2>
+        <p class="login-sub">Жүйеге кіру үшін логин мен парольді енгізіңіз</p>
+        <div id="login-error" class="login-error">Логин немесе пароль қате енгізілді!</div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-username">Логин</label>
+            <input type="text" id="login-username" placeholder="Логинді енгізіңіз" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Пароль</label>
+            <div class="pass-wrap">
+              <input type="password" id="login-password" placeholder="Парольді енгізіңіз" autocomplete="current-password" required>
+              <button type="button" class="pass-toggle" onclick="togglePasswordVisibility()" title="Көрсету / Жасыру">👁️</button>
+            </div>
+          </div>
+          <button type="submit" id="login-btn" class="btn login-submit">Кіру</button>
+        </form>
       </div>
-      <button type="submit" id="login-btn" class="btn login-submit">🔐 Кіру</button>
-    </form>
+    </div>
   </div>
 </div>
 
@@ -446,7 +531,7 @@
         <p id="header-subtitle">Оқушылардың тұлғалық картасы</p>
       </div>
       <div class="header-actions no-print">
-        <span class="sync-pill" id="cloud-sync-status">☁️ Firebase қосулы</span>
+        <span class="sync-pill" id="cloud-sync-status">☁️ Firebase</span>
         <span class="user-pill" id="current-user-pill">👤 Пайдаланушы</span>
         <button class="btn btn-light admin-only" onclick="exportJSON()">📥 JSON Сақтау</button>
         <button class="btn btn-accent" onclick="window.print()">🖨️ Картаны басып шығару / PDF</button>
@@ -470,7 +555,7 @@
     <!-- TAB 1: STUDENT PERSONALITY CARD -->
     <section id="tab-card" class="section active">
       <div class="student-layout" id="student-layout-wrap">
-        <!-- Sidebar (Admin only) -->
+        <!-- Sidebar (Proforientator only) -->
         <div class="student-sidebar no-print admin-only" id="student-sidebar-wrap">
           <div class="card" style="padding:1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
@@ -490,7 +575,7 @@
         <!-- Main Card Editor & Preview -->
         <div>
           <div class="student-notice no-print" id="student-cabinet-notice">
-            👋 Жеке кабинетіңізге қош келдіңіз! Төменде өзіңіздің диагностикалық тұлғалық картаңыз бен тренинг нәтижелеріңіз көрсетілген. Сіз бейіндік пәндеріңіз бен болашақ мамандық таңдауыңызды жаңартып, соңғы бөлімде психологқа кері байланыс жібере аласыз.
+            👋 Жеке кабинетіңізге қош келдіңіз! Төменде өзіңіздің диагностикалық тұлғалық картаңыз бен тренинг нәтижелеріңіз көрсетілген. Сіз бейіндік пәндеріңіз бен болашақ мамандық таңдауыңызды жаңартып, соңғы бөлімде профориентаторға кері байланыс жібере аласыз.
           </div>
 
           <div class="card">
@@ -676,7 +761,7 @@
                       <th style="width:45px;">Қатысу</th>
                       <th>Тренинг тақырыбы</th>
                       <th style="width:140px;">Белсенділік балы</th>
-                      <th>Психологтың жазбасы / Нәтиже</th>
+                      <th>Профориентатор жазбасы / Нәтиже</th>
                     </tr>
                   </thead>
                   <tbody id="student-training-tracker-body"></tbody>
@@ -684,10 +769,10 @@
               </div>
             </div>
 
-            <!-- Section E: Psychological Conclusion & Recommendations -->
+            <!-- Section E: Conclusion & Recommendations -->
             <div class="grid-2">
               <div class="form-group">
-                <label>Психологтың кешенді қорытындысы (Холланд RIASEC + MBTI + Gallup негізінде)</label>
+                <label>Профориентатордың кешенді қорытындысы (Холланд RIASEC + MBTI + Gallup негізінде)</label>
                 <textarea id="st-conclusion" class="admin-lock" rows="3"></textarea>
               </div>
               <div class="form-group">
@@ -699,7 +784,7 @@
             <!-- Section F: Student Feedback -->
             <div class="feedback-panel" id="student-feedback-section">
               <div class="sub-panel-title" style="margin-bottom:0.5rem;">
-                <span>💬 Оқушының кері байланысы (Психологқа / Әкімшіге хабарлама)</span>
+                <span>💬 Оқушының кері байланысы (Профориентаторға хабарлама)</span>
                 <span class="badge badge-green" id="card-fb-badge">0 хабарлама</span>
               </div>
               <p style="font-size:0.82rem; color:#334155; margin-bottom:0.65rem;">
@@ -710,7 +795,7 @@
                 <textarea id="student-fb-input" rows="3" placeholder="Өз ойыңызды, сұрағыңызды немесе кері байланысыңызды осында жазыңыз..."></textarea>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem; flex-wrap:wrap; gap:0.5rem;">
                   <span id="fb-sent-status" style="font-size:0.82rem; font-weight:600; color:var(--primary);"></span>
-                  <button type="button" class="btn btn-primary" id="send-fb-btn" onclick="sendStudentFeedback()">📨 Жазып жіберу (Әкімшіге жолдау)</button>
+                  <button type="button" class="btn btn-primary" id="send-fb-btn" onclick="sendStudentFeedback()">📨 Жазып жіберу (Профориентаторға жолдау)</button>
                 </div>
               </div>
 
@@ -721,7 +806,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: SCHOOL / CLASS ANALYTICS TRACKER (ADMIN ONLY) -->
+    <!-- TAB 2: SCHOOL / CLASS ANALYTICS TRACKER (PROFORIENTATOR ONLY) -->
     <section id="tab-analytics" class="section">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
         <div class="class-pills" style="margin:0;">
@@ -920,7 +1005,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: ADMIN FEEDBACK INBOX (ADMIN ONLY) -->
+    <!-- TAB 5: PROFORIENTATOR FEEDBACK INBOX -->
     <section id="tab-feedbacks" class="section">
       <div class="card">
         <div class="card-header">
@@ -934,7 +1019,7 @@
       </div>
     </section>
 
-    <!-- TAB 6: FIREBASE ACCOUNTS & PROVISIONING (ADMIN ONLY) -->
+    <!-- TAB 6: FIREBASE ACCOUNTS & PROVISIONING -->
     <section id="tab-accounts" class="section">
       <div class="card">
         <div class="card-header">
@@ -948,7 +1033,7 @@
         <div class="provision-box">
           <div style="font-weight:700; color:#92400e; margin-bottom:0.4rem;">⚡ 60 оқушыны (9 «А», 9 «Б», 9 «С») Firebase жүйесіне автоматты тіркеу</div>
           <p style="font-size:0.86rem; color:#78350f; margin-bottom:0.8rem;">
-            Төмендегі батырманы бір рет басқанда 60 оқушыға бірегей логиндер (<code>student001</code> – <code>student060</code>) мен кездейсоқ қауіпсіз парольдер жасалып, Firebase Authentication және Firestore базасына жүктеледі. Процесс аяқталғанда парольдер тізімі <strong>Excel/CSV</strong> файлы түрінде компьютеріңізге жүктеледі (оны тек психолог сақтайды).
+            Төмендегі батырманы бір рет басқанда 60 оқушыға бірегей логиндер (<code>student001</code> – <code>student060</code>) мен кездейсоқ қауіпсіз парольдер жасалып, Firebase Authentication және Firestore базасына жүктеледі. Процесс аяқталғанда парольдер тізімі <strong>Excel/CSV</strong> файлы түрінде компьютеріңізге жүктеледі (оны тек профориентатор сақтайды).
           </p>
           <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="btn-provision-all" onclick="provisionAll60Students()">🚀 60 оқушыны Firebase-ке жаппай жүктеу</button>
@@ -988,8 +1073,6 @@ import {
   getFirestore,
   collection,
   doc,
-  getDoc,
-  getDocs,
   setDoc,
   updateDoc,
   addDoc,
@@ -1012,7 +1095,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Secondary app instance so creating 60 student accounts doesn't log out the Admin
+// Secondary app instance so creating 60 student accounts doesn't log out the Proforientator
 const secondaryApp = initializeApp(firebaseConfig, "ProvisioningWorker");
 const secondaryAuth = getAuth(secondaryApp);
 
@@ -1304,7 +1387,7 @@ const trainings = [
   { short: "8. «Менің жеке жоспарым»", title: "Модуль 8. «Менің жеке жоспарым»", goal: "Даму траекториясын құру.", exercises: "SMART-мақсат, «А жоспар / Б жоспар», тұлғалық картаны қорытындылау.", outcome: "Жеке кәсіби жоспар." }
 ];
 
-// 3. ROSTER SEED DATA (USED ONLY BY ADMIN PROVISIONING BUTTON)
+// 3. ROSTER SEED DATA (USED ONLY BY PROFORIENTATOR PROVISIONING BUTTON)
 const rawRosters = {
   "9 «А»": [
     "Абдрахманов Нурсултан Ерланович", "Абилова Дана Ержановна", "Ахметова Айгерим Нурлановна", "Аманжолов Темирлан Аскарович",
@@ -1449,7 +1532,7 @@ window.handleLogin = async function(e) {
     errBox.style.display = 'block';
   } finally {
     btn.disabled = false;
-    btn.innerText = '🔐 Кіру';
+    btn.innerText = 'Кіру';
   }
 };
 
@@ -1490,7 +1573,7 @@ onAuthStateChanged(auth, async (user) => {
   const noticeEl = document.getElementById('student-cabinet-notice');
 
   if (isAdmin) {
-    document.getElementById('current-user-pill').innerText = '🛡️ Әкімші (admin)';
+    document.getElementById('current-user-pill').innerText = '🛡️ Профориентатор (admin)';
     document.getElementById('header-subtitle').innerText = 'Оқушылардың тұлғалық картасы (Бұлттық база)';
     document.getElementById('nav-btn-card').innerText = '1. Оқушының тұлғалық картасы';
     document.getElementById('nav-btn-analytics').innerText = '2. Сыныптар бойынша жиынтық мониторинг';
@@ -1566,7 +1649,7 @@ function subscribeSingleStudentData(uid) {
   });
 }
 
-// 6. MASS PROVISIONING OF 60 STUDENTS (ADMIN ONLY)
+// 6. MASS PROVISIONING OF 60 STUDENTS (PROFORIENTATOR ONLY)
 window.provisionAll60Students = async function() {
   if (currentRole !== 'admin') return;
   const btn = document.getElementById('btn-provision-all');
@@ -1634,7 +1717,7 @@ window.provisionAll60Students = async function() {
 
     await signOut(secondaryAuth);
 
-    // Download CSV with passwords for psychologist's offline records
+    // Download CSV with passwords for proforientator's offline records
     const csvRows = credentialsExport.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
     const blob = new Blob(["\uFEFF" + csvRows], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
@@ -1668,7 +1751,7 @@ window.sendStudentFeedback = async function() {
   const now = new Date();
   const dateStr = now.toLocaleDateString('kk-KZ') + ' ' + now.toLocaleTimeString('kk-KZ', { hour: '2-digit', minute: '2-digit' });
   const senderLabel = (currentRole === 'admin')
-    ? `Әкімші (оқушы картасына жазба)`
+    ? `Профориентатор (оқушы картасына жазба)`
     : `${s.name} (${s.grade})`;
 
   const msgObj = {
@@ -1683,10 +1766,8 @@ window.sendStudentFeedback = async function() {
   };
 
   try {
-    // 1. Write to global feedback collection (for Admin Tab 5)
     await addDoc(collection(db, "feedback"), msgObj);
 
-    // 2. Also append to student's own card history so the student can see their sent messages
     const updatedLocal = [msgObj, ...(s.localFeedbacks || [])];
     await updateDoc(doc(db, "students", s.id), { localFeedbacks: updatedLocal });
 
@@ -1697,7 +1778,7 @@ window.sendStudentFeedback = async function() {
 
     input.value = '';
     const statusEl = document.getElementById('fb-sent-status');
-    statusEl.innerText = '✅ Хабарламаңыз әкімшіге сәтті жіберілді!';
+    statusEl.innerText = '✅ Хабарламаңыз профориентаторға сәтті жіберілді!';
     setTimeout(() => { statusEl.innerText = ''; }, 4000);
   } catch (e) {
     console.error(e);
